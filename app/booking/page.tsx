@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import AppHeader from '@/components/AppHeader';
+import { getGoogleSheetsPricelist } from '@/lib/google-sheets-pricelist';
 
 const packages = [
   { id: 'solo', name: 'Solo Graduate', desc: '1 orang · 1 jam', price: 250000 },
@@ -12,12 +13,11 @@ const packages = [
   { id: 'extended', name: 'Extended Group', desc: 'Lebih dari 10 orang · Rp100.000/orang', price: 100000 },
   { id: 'video', name: 'Video Package', desc: 'Shoot & edit video graduation', price: 600000 },
 ];
-const addons = [
-  { id: 'extra_hour', name: 'Extra 60 menit', price: 100000 },
-  { id: 'extra_location', name: 'Extra lokasi', price: 100000 },
-  { id: 'extra_photos', name: 'Extra 10 foto edited', price: 50000 },
-  { id: 'same_day', name: 'Same Day Edit', price: 300000 },
-];
+const addonId = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const parsePrice = (value: unknown) => {
+  const digits = String(value ?? '').replace(/[^0-9]/g, '');
+  return digits ? Number(digits) : 0;
+};
 const money = (n: number) => 'Rp ' + n.toLocaleString('id-ID');
 const countryOptions = [
   { name: 'Indonesia', code: '+62' },
@@ -72,21 +72,48 @@ export default function BookingPage() {
   }, []);
   const [participants, setParticipants] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
-  const [addonQuantities, setAddonQuantities] = useState<Record<string, number>>({ extra_hour: 0, extra_photos: 0 });
+  const [addons, setAddons] = useState<Array<{ id: string; name: string; price: number }>>([]);
+  const [addonsLoading, setAddonsLoading] = useState(true);
+  const [addonsError, setAddonsError] = useState('');
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const chosen = packages.find((p) => p.id === pkg)!;
+  useEffect(() => {
+    let active = true;
+    getGoogleSheetsPricelist()
+      .then((data) => {
+        if (!active) return;
+        // Booking saat ini hanya menyediakan paket Graduation, jadi ambil add-ons
+        // dari service Graduation. Fallback hanya ke service lain yang punya add-ons.
+        const service = data.services.find((item) => /graduation/i.test(item.title) && item.addons.length)
+          || data.services.find((item) => item.addons.length);
+        const items = (service?.addons || []).map((item: any) => ({
+          id: addonId(String(item.name || '')),
+          name: String(item.name || '').trim(),
+          price: parsePrice(item.price),
+        })).filter((item) => item.id && item.name && item.price >= 0);
+        setAddons(items);
+        setSelected((current) => current.filter((id) => items.some((item) => item.id === id)));
+        setAddonsError('');
+      })
+      .catch((error) => {
+        if (active) setAddonsError(error instanceof Error ? error.message : 'Add-ons gagal dimuat.');
+      })
+      .finally(() => { if (active) setAddonsLoading(false); });
+    return () => { active = false; };
+  }, []);
   const locationsArray = locations.map((s) => s.trim()).filter(Boolean);
   const includedLocations: Record<string, number> = { solo: 1, duo: 2, group: 2, large: 2, extended: 1, video: 1 };
   const extraLocationCount = Math.max(0, locationsArray.length - (includedLocations[pkg] ?? 1));
-  useEffect(() => {
-    setSelected((items) => extraLocationCount > 0 ? (items.includes('extra_location') ? items : [...items, 'extra_location']) : items.filter((item) => item !== 'extra_location'));
-  }, [extraLocationCount]);
+  const extraLocationAddon = addons.find((item) => /lokasi|location/i.test(item.name));
+  const addonQuantity = (id: string) => {
+    const item = addons.find((addon) => addon.id === id);
+    return item && item.id === extraLocationAddon?.id ? extraLocationCount : selected.includes(id) ? 1 : 0;
+  };
   const base = useMemo(() => pkg === 'extended' ? chosen.price * participants : chosen.price, [pkg, chosen.price, participants]);
-  const addonQuantity = (id: string) => id === 'extra_hour' || id === 'extra_photos' ? (addonQuantities[id] || 0) : selected.includes(id) ? 1 : 0;
-  const addonTotal = addons.reduce((sum, a) => sum + a.price * (a.id === 'extra_location' ? extraLocationCount : addonQuantity(a.id)), 0);
+  const addonTotal = addons.reduce((sum, item) => sum + item.price * addonQuantity(item.id), 0);
   const total = base + addonTotal;
   const field = 'mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm outline-none focus:border-amber-700 dark:border-white/10 dark:bg-[#171714] dark:text-white';
 
@@ -112,7 +139,7 @@ export default function BookingPage() {
       const response = await fetch('/api/booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, whatsapp: `${normalizedCountryCode}${wa}`, date, time, locations: locationsArray, moodboardLinks: moodboardLinks.map((link) => link.trim()).filter(Boolean), package: pkg, participants, addons: selected, addonQuantities, notes }),
+        body: JSON.stringify({ name, whatsapp: `${normalizedCountryCode}${wa}`, date, time, locations: locationsArray, moodboardLinks: moodboardLinks.map((link) => link.trim()).filter(Boolean), package: pkg, participants, addons: selected, notes }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Booking gagal');
@@ -308,15 +335,13 @@ export default function BookingPage() {
             <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-stone-900">
               <h2 className=" text-2xl"><span className="mr-3 font-mono text-sm tabular-nums text-stone-500">03</span>Add-ons</h2>
               <div className="mt-4 space-y-3">
-                {addons.map((a) => {
-                  const isRepeatable = a.id === 'extra_hour' || a.id === 'extra_photos';
-                  const quantity = a.id === 'extra_location' ? extraLocationCount : addonQuantity(a.id);
+                {addonsLoading ? <p className="text-sm text-neutral-500">Memuat add-ons dari pricelist…</p> : addonsError ? <p role="alert" className="text-sm text-red-600">{addonsError}</p> : addons.length === 0 ? <p className="text-sm text-neutral-500">Belum ada add-ons untuk service ini.</p> : addons.map((a) => {
+                  const isExtraLocation = a.id === extraLocationAddon?.id;
+                  const quantity = addonQuantity(a.id);
                   return (
                     <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 p-4 text-sm dark:border-white/10">
-                      <div className="min-w-0"><p className="font-medium">{a.name}</p><p className="mt-1 text-xs text-neutral-500">{money(a.price)}{isRepeatable ? ' / unit' : ''}{a.id === 'extra_location' && extraLocationCount > 0 ? ' · otomatis dari jumlah lokasi' : ''}</p></div>
-                      {isRepeatable ? <div className="flex items-center gap-3"><button type="button" aria-label={`Kurangi ${a.name}`} disabled={quantity <= 0} onClick={() => setAddonQuantities((q) => ({ ...q, [a.id]: Math.max(0, (q[a.id] || 0) - 1) }))} className="h-9 w-9 rounded-full border border-black/10 text-lg disabled:opacity-30 dark:border-white/10">−</button><span className="w-6 text-center font-medium tabular-nums">{quantity}</span><button type="button" aria-label={`Tambah ${a.name}`} disabled={quantity >= 20} onClick={() => setAddonQuantities((q) => ({ ...q, [a.id]: Math.min(20, (q[a.id] || 0) + 1) }))} className="h-9 w-9 rounded-full border border-black/10 text-lg dark:border-white/10">+</button></div>
-                      : a.id === 'extra_location' ? <span className="font-medium">{quantity > 0 ? `× ${quantity} · ${money(a.price * quantity)}` : '—'}</span>
-                      : <label className="flex items-center gap-2"><input type="checkbox" checked={selected.includes(a.id)} onChange={(e) => setSelected((s) => e.target.checked ? [...s, a.id] : s.filter((k) => k !== a.id))} /><span className="font-medium">+{money(a.price)}</span></label>}
+                      <div className="min-w-0"><p className="font-medium">{a.name}</p><p className="mt-1 text-xs text-neutral-500">{money(a.price)}{isExtraLocation && extraLocationCount > 0 ? ' · otomatis dari jumlah lokasi' : ''}</p></div>
+                      {isExtraLocation ? <span className="font-medium">{quantity > 0 ? `× ${quantity} · ${money(a.price * quantity)}` : '—'}</span> : <label className="flex items-center gap-2"><input type="checkbox" checked={selected.includes(a.id)} onChange={(e) => setSelected((s) => e.target.checked ? [...s, a.id] : s.filter((k) => k !== a.id))} /><span className="font-medium">+{money(a.price)}</span></label>}
                     </div>
                   );
                 })}
@@ -332,7 +357,7 @@ export default function BookingPage() {
             <h2 className="mt-2 text-2xl">{chosen.name}</h2>
             <div className="mt-5 space-y-3 border-t border-black/10 pt-4 text-sm dark:border-white/10">
               <div className="flex justify-between gap-3"><span>Package</span><span>{money(base)}</span></div>
-              {addons.filter((a) => addonQuantity(a.id) > 0 || (a.id === 'extra_location' && extraLocationCount > 0)).map((a) => { const qty = a.id === 'extra_location' ? extraLocationCount : addonQuantity(a.id); return <div className="flex justify-between gap-3" key={a.id}><span>{a.name}{qty > 1 ? ` × ${qty}` : ''}</span><span>{money(a.price * qty)}</span></div>; })}
+              {addons.filter((a) => addonQuantity(a.id) > 0).map((a) => { const qty = addonQuantity(a.id); return <div className="flex justify-between gap-3" key={a.id}><span>{a.name}{qty > 1 ? ` × ${qty}` : ''}</span><span>{money(a.price * qty)}</span></div>; })}
             </div>
             <div className="mt-5 flex justify-between border-t border-black/10 pt-4 dark:border-white/10"><span className="font-medium">Total estimate</span><strong className=" text-2xl">{money(total)}</strong></div>
             <p className="mt-3 text-xs leading-5 text-neutral-500">Harga final dan ketersediaan jadwal dikonfirmasi admin. Extended Group dihitung per peserta.</p>
