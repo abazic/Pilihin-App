@@ -23,7 +23,7 @@ export default async function PricelistPage({ searchParams }) {
         {!prices && <p role="alert" className="mt-4 text-sm text-stone-600 dark:text-stone-400">Daftar harga sedang tidak bisa dimuat. Coba lagi sebentar lagi.</p>}
         {selectedServiceId && <div className="mt-8 text-center"><a href="/pricelist" className="text-sm text-amber-800 underline underline-offset-4 dark:text-amber-400">← Lihat semua service</a></div>}
         <div className="mt-14 space-y-16">
-          {(selectedServiceId ? (prices?.services || []).filter(service => service.id === selectedServiceId) : prices?.services || []).map((service,serviceIndex)=><section id={service.id} key={service.id||serviceIndex}>
+          {(selectedServiceId ? (prices?.services || []).filter(service => service.id === selectedServiceId) : prices?.services || []).map((service,serviceIndex)=><section data-reveal id={service.id} key={service.id||serviceIndex}>
             <header className="mb-8">
               {service.headerImageUrl && <img src={service.headerImageUrl} alt="" aria-hidden="true" className="mb-6 h-48 w-full rounded-xl object-cover md:h-80" loading="lazy" />}
               <h2 className="text-3xl font-medium tracking-tight">{service.title}</h2>

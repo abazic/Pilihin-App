@@ -65,7 +65,7 @@ export default function PortfolioGallery({
     <>
       <div className="columns-2 gap-4 space-y-4 md:columns-3 md:gap-6 md:space-y-6">
         {photos.map((photo, index) => (
-          <figure key={photo.id} className="mb-4 break-inside-avoid overflow-hidden md:mb-6">
+          <figure key={photo.id} data-reveal className="mb-4 break-inside-avoid overflow-hidden md:mb-6">
             <button
               type="button"
               onClick={() => setActiveIndex(index)}

@@ -124,7 +124,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
   <div className="mx-auto max-w-7xl">
     <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
-        <h2 className="text-3xl font-medium tracking-tight md:text-5xl">
+        <h2 data-reveal className="text-3xl font-medium tracking-tight md:text-5xl">
           Stories worth keeping
         </h2>
       </div>
@@ -139,7 +139,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
         {portfolioCategoriesWithPhotos.map((category, index) => {
           const cover = category.photos[0];
           return (
-            <Link key={category.slug} href={`/portfolio/${category.slug}`} className="group block">
+            <Link key={category.slug} data-reveal href={`/portfolio/${category.slug}`} className="group block">
               <div className="relative overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800">
                 {cover ? (
                   <PortfolioImage src={cover.url} alt={category.title} width={cover.width} height={cover.height} loading="lazy"
@@ -169,11 +169,11 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
 <section id="services" className="bg-stone-100 px-6 py-24 dark:bg-stone-900">
   <div className="mx-auto max-w-7xl">
     <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-      <h2 className="max-w-xl text-3xl font-medium leading-tight tracking-tight text-balance md:text-5xl">Photography for every chapter of your story</h2>
+      <h2 data-reveal className="max-w-xl text-3xl font-medium leading-tight tracking-tight text-balance md:text-5xl">Photography for every chapter of your story</h2>
       <p className="max-w-sm text-sm leading-6 text-stone-600 dark:text-stone-400">Explore our photography and videography services.</p>
     </div>
     <div className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-      {normalizedPricelist.filter((service:any)=>service.showInService!==false).map((service:any)=><Link key={service.id} href={`/pricelist?service=${encodeURIComponent(service.id)}`} className="group block">
+      {normalizedPricelist.filter((service:any)=>service.showInService!==false).map((service:any)=><Link key={service.id} data-reveal href={`/pricelist?service=${encodeURIComponent(service.id)}`} className="group block">
         <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800">
           {service.headerImageUrl&&<Image src={service.headerImageUrl} alt="" aria-hidden="true" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} className="object-cover"/>}
         </div>
@@ -185,7 +185,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
   </div>
 </section>
 
-<footer id="contact" className="border-t border-black/10 px-6 pt-10 pb-24 dark:border-white/10">
+<footer data-reveal id="contact" className="border-t border-black/10 px-6 pt-10 pb-24 dark:border-white/10">
   <div className="mx-auto max-w-7xl">
     <div className="flex items-center justify-between gap-6">
       <Link href="/" className="flex w-fit shrink-0 items-center gap-3 leading-none">

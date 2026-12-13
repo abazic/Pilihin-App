@@ -103,3 +103,17 @@
 @media (prefers-reduced-motion: reduce) {
   .enter { animation: none; }
 }
+
+/* Scroll reveal, driven by components/ScrollReveal.tsx */
+[data-reveal][data-hidden] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+[data-reveal][data-hidden][data-shown] {
+  opacity: 1;
+  transform: none;
+  transition-property: opacity, transform;
+  transition-duration: 600ms;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
