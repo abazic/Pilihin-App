@@ -50,14 +50,14 @@ export async function POST(request: Request) {
     const storedNotes = [notes, validMoodboardLinks.length ? 'Referensi moodboard / photo:\n' + validMoodboardLinks.map((link, index) => `${index + 1}. ${link}`).join('\n') : '']
       .filter(Boolean).join('\n\n');
     const requestedAddonIds: string[] = Array.isArray(body.addons) ? Array.from(new Set((body.addons as unknown[]).filter((x): x is string => typeof x === 'string'))) : [];
-    const pricelist = await getGoogleSheetsPricelist();
+    const pricelist = await getGoogleSheetsPricelist() as { services: Array<{ title: string; addons: Array<{ name?: unknown; price?: unknown }> }> };
     const addonService = pricelist.services.find((item) => /graduation/i.test(item.title));
-    const availableAddons = (addonService?.addons || []).map((item) => ({
+    const availableAddons = (addonService?.addons || []).map((item: { name?: unknown; price?: unknown }) => ({
       key: addonId(String(item.name || '')),
       name: String(item.name || '').trim(),
       price: parsePrice(item.price),
-    })).filter((item) => item.key && item.name && Number.isFinite(item.price));
-    const addonMap = new Map(availableAddons.map((item) => [item.key, item] as const));
+    })).filter((item: { key: string; name: string; price: number }) => item.key && item.name && Number.isFinite(item.price));
+    const addonMap = new Map<string, { key: string; name: string; price: number }>(availableAddons.map((item: { key: string; name: string; price: number }) => [item.key, item]));
     const addonKeys = requestedAddonIds.filter((key) => addonMap.has(key));
     if(name.length<2 || whatsapp.length<8 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) || locations.length===0 || !PACKAGES[packageKey]) return NextResponse.json({error:'Periksa kembali data nama, WhatsApp, jadwal, lokasi, dan paket.'},{status:400});
     const selected = PACKAGES[packageKey];
