@@ -102,7 +102,7 @@ export async function POST(request: Request) {
         booking_code: bookingCode, created_at: new Date().toISOString(),
         customer_name: name, whatsapp, session_date: date, session_time: time,
         package_name: selected.name, participants, locations,
-        addons: addonKeys.map((key:string) => { const addon=addonMap.get(key)!; return { name:addon.name, quantity:/lokasi|location/i.test(addon.name)?extraLocationCount:1 }; }).filter((addon:any)=>addon.quantity>0),
+        addons: addonKeys.map((key:string) => { const addon=addonMap.get(key)!; return { name:addon.name, quantity:/lokasi|location/i.test(addon.name)?extraLocationCount:(requestedAddonQuantities.get(key)||0) }; }).filter((addon:any)=>addon.quantity>0),
         moodboard_links: validMoodboardLinks, notes: storedNotes,
         total_price: total, status: 'pending', admin_notes: ''
       }]);
