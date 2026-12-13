@@ -49,7 +49,20 @@ export async function POST(request: Request) {
     }
     const storedNotes = [notes, validMoodboardLinks.length ? 'Referensi moodboard / photo:\n' + validMoodboardLinks.map((link, index) => `${index + 1}. ${link}`).join('\n') : '']
       .filter(Boolean).join('\n\n');
-    const requestedAddonIds: string[] = Array.isArray(body.addons) ? Array.from(new Set((body.addons as unknown[]).filter((x): x is string => typeof x === 'string'))) : [];
+    const requestedAddons: Array<{ id: string; quantity: number }> = Array.isArray(body.addons)
+      ? (body.addons as unknown[]).flatMap((entry) => {
+          if (typeof entry === 'string') return [{ id: entry, quantity: 1 }];
+          if (!entry || typeof entry !== 'object') return [];
+          const value = entry as { id?: unknown; quantity?: unknown };
+          if (typeof value.id !== 'string') return [];
+          const quantity = Number(value.quantity);
+          return [{ id: value.id, quantity: Number.isFinite(quantity) ? Math.max(0, Math.min(99, Math.floor(quantity))) : 0 }];
+        })
+      : [];
+    const requestedAddonQuantities = new Map<string, number>();
+    for (const item of requestedAddons) {
+      requestedAddonQuantities.set(item.id, Math.max(requestedAddonQuantities.get(item.id) || 0, item.quantity));
+    }
     const pricelist = await getGoogleSheetsPricelist() as { services: Array<{ title: string; addons: Array<{ name?: unknown; price?: unknown }> }> };
     const addonService = pricelist.services.find((item) => /graduation/i.test(item.title));
     const availableAddons = (addonService?.addons || []).map((item: { name?: unknown; price?: unknown }) => ({
@@ -58,7 +71,7 @@ export async function POST(request: Request) {
       price: parsePrice(item.price),
     })).filter((item: { key: string; name: string; price: number }) => item.key && item.name && Number.isFinite(item.price));
     const addonMap = new Map<string, { key: string; name: string; price: number }>(availableAddons.map((item: { key: string; name: string; price: number }) => [item.key, item]));
-    const addonKeys = requestedAddonIds.filter((key) => addonMap.has(key));
+    const addonKeys = Array.from(requestedAddonQuantities.keys()).filter((key) => addonMap.has(key));
     if(name.length<2 || whatsapp.length<8 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) || locations.length===0 || !PACKAGES[packageKey]) return NextResponse.json({error:'Periksa kembali data nama, WhatsApp, jadwal, lokasi, dan paket.'},{status:400});
     const selected = PACKAGES[packageKey];
     const base = packageKey==='extended' ? selected.price*participants : selected.price;
@@ -66,7 +79,7 @@ export async function POST(request: Request) {
     const extraLocationCount = Math.max(0, locations.length - (includedLocations[packageKey] ?? 1));
     const addonsPrice = addonKeys.reduce((sum:number,key:string)=> {
       const addon = addonMap.get(key)!;
-      const quantity = /lokasi|location/i.test(addon.name) ? extraLocationCount : 1;
+      const quantity = /lokasi|location/i.test(addon.name) ? extraLocationCount : (requestedAddonQuantities.get(key) || 0);
       return sum + addon.price * quantity;
     }, 0);
     const total = base+addonsPrice;
@@ -79,7 +92,7 @@ export async function POST(request: Request) {
     });
     const {error} = await supabase.from('booking_requests').insert({
       booking_code:bookingCode,customer_name:name,whatsapp,session_date:date,session_time:time,
-      locations,package_key:packageKey,package_name:selected.name,participants,addons:addonKeys.map((key:string)=>{ const addon=addonMap.get(key)!; return {...addon,key,quantity:/lokasi|location/i.test(addon.name)?extraLocationCount:1}; }).filter((addon:any)=>addon.quantity>0),
+      locations,package_key:packageKey,package_name:selected.name,participants,addons:addonKeys.map((key:string)=>{ const addon=addonMap.get(key)!; return {...addon,key,quantity:/lokasi|location/i.test(addon.name)?extraLocationCount:(requestedAddonQuantities.get(key)||0)}; }).filter((addon:any)=>addon.quantity>0),
       base_price:base,addons_price:addonsPrice,total_price:total,notes:storedNotes,status:'pending'
     });
     if(error) { console.error('Booking insert failed',error); return NextResponse.json({error:'Booking belum dapat disimpan. Coba lagi beberapa saat.'},{status:500}); }
@@ -99,7 +112,7 @@ export async function POST(request: Request) {
     const {data:waSetting}=await supabase.from('settings').select('value').eq('key','whatsapp_number').maybeSingle();
     const wa=digits(String(waSetting?.value||DEFAULT_WHATSAPP_NUMBER));
     const fmt=(n:number)=>'Rp '+n.toLocaleString('id-ID');
-    const addonLines = addonKeys.map((key:string) => { const addon=addonMap.get(key)!; const quantity=/lokasi|location/i.test(addon.name)?extraLocationCount:1; return { addon, quantity }; }).filter(({quantity})=>quantity>0).map(({addon,quantity}) => `${addon.name}${quantity > 1 ? ` (×${quantity})` : ''}: ${fmt(addon.price * quantity)}`);
+    const addonLines = addonKeys.map((key:string) => { const addon=addonMap.get(key)!; const quantity=/lokasi|location/i.test(addon.name)?extraLocationCount:(requestedAddonQuantities.get(key)||0); return { addon, quantity }; }).filter(({quantity})=>quantity>0).map(({addon,quantity}) => `${addon.name}${quantity > 1 ? ` (×${quantity})` : ''}: ${fmt(addon.price * quantity)}`);
     const message=[`BOOKING REQUEST · ${bookingCode}`,`Nama: ${name}`,`WhatsApp: ${whatsapp}`,`Tanggal: ${date}`,`Jam: ${time}`,`Lokasi (${locations.length}):\n${locations.map((location:string,index:number)=>`${index+1}. ${location}`).join('\n')}`,`Paket: ${selected.name}`,`Peserta: ${participants}`,`Harga paket: ${fmt(base)}`,`Add-on:\n${addonLines.join('\n')||'-'}`,`Total add-on: ${fmt(addonsPrice)}`,`TOTAL ESTIMASI: ${fmt(total)}`,`Catatan: ${notes||'-'}`,...(validMoodboardLinks.length ? [`Referensi moodboard / photo:\n${validMoodboardLinks.map((link:string,index:number)=>`${index+1}. ${link}`).join('\n')}`] : []),`Status: Menunggu konfirmasi admin`].join('\n');
     return NextResponse.json({bookingCode,total,whatsappUrl:`https://wa.me/${wa}?text=${encodeURIComponent(message)}`});
   } catch { return NextResponse.json({error:'Permintaan tidak valid.'},{status:400}); }
