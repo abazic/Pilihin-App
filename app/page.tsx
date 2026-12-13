@@ -4,7 +4,7 @@ import { getGoogleSheetsPricelist } from '@/lib/google-sheets-pricelist';
 import AppHeader from '@/components/AppHeader';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getPhotosPageFromGDrive } from '@/lib/gdrive';
+import { getPhotosPageFromGDrive, isPortrait } from '@/lib/gdrive';
 import HeroSlideshow from '@/components/HeroSlideshow';
 import PortfolioImage from '@/components/PortfolioImage';
 import { Globe } from 'lucide-react';
@@ -64,7 +64,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
   const portfolioCategoriesWithPhotos = await Promise.all(
     portfolioCategories.map(async (category) => ({
       ...category,
-      photos: (await getPhotosPageFromGDrive(category.folderId, { pageSize: 3, imageSize: 700 })).photos,
+      photos: (await getPhotosPageFromGDrive(category.folderId, { pageSize: 100, imageSize: 700 })).photos,
     }))
   );
 
@@ -72,7 +72,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
   // This avoids a second Google Drive scan and prevents landscape crops in the hero.
   const portfolioHeroPhotos = portfolioCategoriesWithPhotos
     .flatMap((category) => category.photos)
-    .filter((photo) => photo.width && photo.height && photo.height > photo.width);
+    .filter((photo) => isPortrait(photo));
 
   // Shuffle once per server render so the opening hero image is random.
   for (let i = portfolioHeroPhotos.length - 1; i > 0; i--) {
