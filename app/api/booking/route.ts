@@ -9,7 +9,7 @@ const packageId = (name: string, type: string) => `${type}-${addonId(name)}`;
 const parsePrice = (value: unknown) => {
   const text = String(value ?? '').trim().toLowerCase();
   if (!text) return 0;
-  const compact = text.match(/(\\d+(?:[.,]\\d+)?)\\s*(k|rb|ribu|jt|juta)\\s*$/i);
+  const compact = text.match(/(\d+(?:[.,]\d+)?)\s*(k|rb|ribu|jt|juta)\s*$/i);
   if (compact) {
     const amount = Number(compact[1].replace(',', '.'));
     const multiplier = /^(jt|juta)$/i.test(compact[2]) ? 1_000_000 : 1_000;
