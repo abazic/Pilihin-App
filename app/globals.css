@@ -117,3 +117,32 @@
   transition-duration: 600ms;
   transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+
+/* Hero photo pile, used by components/HeroSlideshow.tsx */
+.stack-card {
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* A card joining the back of the pile */
+.stack-in {
+  animation: stack-in 700ms ease-out;
+}
+
+/* The front card sliding off the pile */
+.stack-out {
+  animation: stack-out 700ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes stack-in {
+  from { opacity: 0; }
+}
+
+@keyframes stack-out {
+  to { opacity: 0; transform: translateX(60%) rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-card { transition: none; }
+  .stack-in { animation: none; }
+  .stack-out { animation: none; opacity: 0; }
+}

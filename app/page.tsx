@@ -101,7 +101,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
         }
       />
 
-      <section className="enter mx-auto grid max-w-7xl items-center gap-10 px-6 pb-16 pt-8 md:min-h-[calc(100svh-4rem)] md:grid-cols-[1.1fr_1fr] md:gap-16 md:py-12">
+      <section className="enter mx-auto grid overflow-x-clip max-w-7xl items-center gap-10 px-6 pb-16 pt-8 md:min-h-[calc(100svh-4rem)] md:grid-cols-[1.1fr_1fr] md:gap-16 md:py-12">
         <div>
           <p className="text-sm text-amber-800 dark:text-amber-400">Photography & visual storytelling</p>
           <h1 className="mt-4 text-4xl font-medium leading-[1.1] tracking-tight text-balance md:text-6xl">
@@ -116,7 +116,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
           </div>
         </div>
         <div className="mx-auto w-full max-w-md md:mr-0">
-          <HeroSlideshow images={heroPhotos} interval={12000} />
+          <HeroSlideshow images={heroPhotos} interval={6000} />
         </div>
       </section>
 
