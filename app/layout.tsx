@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Playfair_Display, Raleway } from "next/font/google";
-import PublicPageAnimations from "@/components/PublicPageAnimations";
+import { Geist, Geist_Mono, Raleway } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,13 +15,6 @@ const raleway = Raleway({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-// Import Font Serif untuk logo & heading estetik
-const playfair = Playfair_Display({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -48,7 +40,7 @@ export default function RootLayout({
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${raleway.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${raleway.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -57,8 +49,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#f6f6f6] dark:bg-[#0f0f0f] font-sans text-stone-800 dark:text-stone-200">
-        <PublicPageAnimations />
+      <body className="min-h-full flex flex-col bg-stone-50 dark:bg-stone-950 font-sans text-stone-800 dark:text-stone-200">
         {children}
       </body>
     </html>

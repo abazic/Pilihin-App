@@ -30,17 +30,16 @@ export default async function PortfolioCategoryPage({ params }) {
   const { photos, nextPageToken } = await getPhotosPageFromGDrive(category.folderId, { pageSize: 20, imageSize: 500 });
 
   return (
-    <main className="min-h-screen bg-[#faf9f6] text-[#1c1c1c] dark:bg-[#11110f] dark:text-[#f5f3ee]">
+    <main className="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
       <AppHeader />
       <section className="mx-auto max-w-7xl px-6 py-16 md:py-24">
         <div className="mb-12 max-w-3xl">
-          <p className="text-xs uppercase tracking-[0.25em] text-neutral-400">Portfolio / Selected Works</p>
-          <h1 className="mt-4 text-4xl font-medium md:text-6xl">{category.title}</h1>
+          <h1 className="text-4xl font-medium tracking-tight md:text-6xl">{category.title}</h1>
           <p className="mt-5 max-w-xl text-sm leading-7 text-neutral-500 dark:text-neutral-400">
             A collection of moments and stories captured through our lens.
           </p>
           <div className="mt-7">
-            <a href="/pricelist" className="inline-flex items-center rounded-full bg-[#1c1c1c] px-6 py-3 text-sm font-medium text-white transition hover:bg-neutral-700 dark:bg-[#f5f3ee] dark:text-[#1c1c1c] dark:hover:bg-white">
+            <a href="/pricelist" className="inline-flex items-center rounded-lg bg-stone-900 px-6 py-3 text-sm font-medium text-white transition hover:bg-neutral-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white">
               Lihat Pricelist
             </a>
           </div>

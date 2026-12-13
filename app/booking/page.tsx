@@ -125,10 +125,7 @@ export default function BookingPage() {
   }
 
   return (
-    <main className="relative isolate min-h-screen bg-[#faf9f6] text-[#1c1c1c] dark:bg-[#11110f] dark:text-stone-100">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_75%_at_50%_15%,rgba(255,255,255,0.95)_0%,rgba(255,255,255,0.55)_38%,rgba(255,255,255,0)_78%)] dark:bg-[radial-gradient(ellipse_90%_75%_at_50%_15%,rgba(255,220,170,0.12)_0%,rgba(255,220,170,0.05)_42%,rgba(255,220,170,0)_80%)]" />
-      </div>
+    <main className="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
       <AppHeader
         navigation={
           <>
@@ -141,24 +138,23 @@ export default function BookingPage() {
           </>
         }
         actions={
-          <Link href="/admin" className="rounded-full bg-black px-4 py-2 text-sm text-white transition hover:bg-neutral-700 dark:bg-stone-100 dark:text-neutral-900">
+          <Link href="/admin" className="rounded-lg px-3 py-2 text-sm text-stone-600 transition-colors hover:bg-stone-900/5 dark:text-stone-300 dark:hover:bg-white/10">
             Dashboard
           </Link>
         }
       />
       <section className="mx-auto max-w-6xl px-5 py-12 md:py-20">
         <div className="mb-10 max-w-2xl">
-          <p className="text-xs uppercase tracking-[.28em] text-amber-800 dark:text-amber-400">Photo Session Reservation</p>
-          <h1 className="mt-4 font-serif text-4xl md:text-6xl">Book your moment.</h1>
+          <h1 className="text-4xl font-medium tracking-tight md:text-6xl">Book your moment</h1>
           <p className="mt-4 text-sm leading-7 text-neutral-500">Isi detail sesi. Booking akan masuk sebagai permintaan dan menunggu konfirmasi admin.</p>
         </div>
         <form onSubmit={submit} className="grid gap-8 lg:grid-cols-[1fr_340px]">
           <div className="space-y-7">
-            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-[#1b1b18]">
-              <h2 className="font-serif text-2xl">01 · Your details</h2>
+            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-stone-900">
+              <h2 className=" text-2xl"><span className="mr-3 font-mono text-sm tabular-nums text-stone-500">01</span>Your details</h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <label className="text-sm">Nama lengkap<input className={field} value={name} onChange={(e) => setName(e.target.value)} required minLength={2} placeholder="Nama kamu" /></label>
-                <label className="text-sm">WhatsApp <span className="text-neutral-400">(kode negara)</span>
+                <label className="text-sm">WhatsApp <span className="text-neutral-500">(kode negara)</span>
                   <div className="mt-2 grid grid-cols-[80px_minmax(0,1fr)] gap-2">
                     <div className="relative">
                       <button
@@ -183,7 +179,7 @@ export default function BookingPage() {
                         <span>{countryCode}</span>
                       </button>
                       {countryDropdownOpen && (
-                        <div role="listbox" aria-label="Daftar kode negara" className="absolute left-0 top-full z-30 mt-2 max-h-64 w-64 overflow-y-auto rounded-xl border border-black/10 bg-white p-1 shadow-xl dark:border-white/10 dark:bg-[#1b1b18]">
+                        <div role="listbox" aria-label="Daftar kode negara" className="absolute left-0 top-full z-30 mt-2 max-h-64 w-64 overflow-y-auto rounded-xl border border-black/10 bg-white p-1 shadow-xl dark:border-white/10 dark:bg-stone-900">
                           {countryOptions.map((country) => (
                             <button
                               key={country.name}
@@ -228,15 +224,15 @@ export default function BookingPage() {
                       aria-describedby="whatsapp-hint"
                     />
                   </div>
-                  <span id="whatsapp-hint" className="mt-1 block text-xs text-neutral-400">Pilih negara, lalu masukkan nomor lokal tanpa kode negara atau angka 0 di depan.</span>
+                  <span id="whatsapp-hint" className="mt-1 block text-xs text-neutral-500">Pilih negara, lalu masukkan nomor lokal tanpa kode negara atau angka 0 di depan.</span>
                 </label>
                 <label className="text-sm">Tanggal<input className={field} type="date" value={date} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} required /></label>
                 <label className="text-sm">Jam mulai<input className={field} type="time" value={time} onChange={(e) => setTime(e.target.value)} required /></label>
               </div>
               <div className="mt-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <label className="text-sm font-medium">Lokasi sesi <span className="font-normal text-neutral-400">(maksimal 5 lokasi)</span></label>
-                  <button type="button" onClick={() => setLocations((items) => items.length < 5 ? [...items, ''] : items)} disabled={locations.length >= 5} className="rounded-full border border-black/10 px-3 py-2 text-xs font-medium transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5">+ Tambah lokasi</button>
+                  <label className="text-sm font-medium">Lokasi sesi <span className="font-normal text-neutral-500">(maksimal 5 lokasi)</span></label>
+                  <button type="button" onClick={() => setLocations((items) => items.length < 5 ? [...items, ''] : items)} disabled={locations.length >= 5} className="rounded-lg border border-black/10 px-3 py-2 text-xs font-medium transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5">+ Tambah lokasi</button>
                 </div>
                 <div className="mt-3 space-y-2">
                   {locations.map((location, index) => (
@@ -246,19 +242,19 @@ export default function BookingPage() {
                     </div>
                   ))}
                 </div>
-                <p className="mt-1 text-xs text-neutral-400">Tambahkan lokasi yang ingin dikunjungi. Maksimal 5 lokasi.</p>
+                <p className="mt-1 text-xs text-neutral-500">Tambahkan lokasi yang ingin dikunjungi. Maksimal 5 lokasi.</p>
               </div>
               <div className="mt-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium">Link referensi moodboard / photo <span className="font-normal text-neutral-400">(opsional)</span></p>
-                    <p className="mt-1 text-xs text-neutral-400">Tambahkan link Pinterest, Google Drive, Instagram, atau referensi visual lainnya.</p>
+                    <p className="text-sm font-medium">Link referensi moodboard / photo <span className="font-normal text-neutral-500">(opsional)</span></p>
+                    <p className="mt-1 text-xs text-neutral-500">Tambahkan link Pinterest, Google Drive, Instagram, atau referensi visual lainnya.</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setMoodboardLinks((links) => links.length < 8 ? [...links, ''] : links)}
                     disabled={moodboardLinks.length >= 8}
-                    className="rounded-full border border-black/10 px-3 py-2 text-xs font-medium transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
+                    className="rounded-lg border border-black/10 px-3 py-2 text-xs font-medium transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
                   >
                     + Tambah link
                   </button>
@@ -287,18 +283,18 @@ export default function BookingPage() {
                     </div>
                   ))}
                 </div>
-                <p className="mt-2 text-xs text-neutral-400">Maksimal 8 link. Kosongkan jika belum ada referensi.</p>
+                <p className="mt-2 text-xs text-neutral-500">Maksimal 8 link. Kosongkan jika belum ada referensi.</p>
               </div>
             </section>
 
-            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-[#1b1b18]">
-              <h2 className="font-serif text-2xl">02 · Choose your package</h2>
+            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-stone-900">
+              <h2 className=" text-2xl"><span className="mr-3 font-mono text-sm tabular-nums text-stone-500">02</span>Choose your package</h2>
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 {packages.map((p) => (
                   <button type="button" key={p.id} onClick={() => { setPkg(p.id); setParticipants(p.id === 'extended' ? 11 : 1); }} className={'rounded-xl border p-4 text-left transition ' + (pkg === p.id ? 'border-amber-700 bg-amber-50 dark:bg-amber-950/20' : 'border-black/10 dark:border-white/10')}>
                     <span className="block font-medium">{p.name}</span>
                     <span className="mt-1 block text-xs text-neutral-500">{p.desc}</span>
-                    <span className="mt-3 block font-serif text-xl">{p.id === 'extended' ? money(p.price) + ' / orang' : money(p.price)}</span>
+                    <span className="mt-3 block text-xl">{p.id === 'extended' ? money(p.price) + ' / orang' : money(p.price)}</span>
                   </button>
                 ))}
               </div>
@@ -309,8 +305,8 @@ export default function BookingPage() {
               )}
             </section>
 
-            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-[#1b1b18]">
-              <h2 className="font-serif text-2xl">03 · Add-ons</h2>
+            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-stone-900">
+              <h2 className=" text-2xl"><span className="mr-3 font-mono text-sm tabular-nums text-stone-500">03</span>Add-ons</h2>
               <div className="mt-4 space-y-3">
                 {addons.map((a) => {
                   const isRepeatable = a.id === 'extra_hour' || a.id === 'extra_photos';
@@ -318,7 +314,7 @@ export default function BookingPage() {
                   return (
                     <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 p-4 text-sm dark:border-white/10">
                       <div className="min-w-0"><p className="font-medium">{a.name}</p><p className="mt-1 text-xs text-neutral-500">{money(a.price)}{isRepeatable ? ' / unit' : ''}{a.id === 'extra_location' && extraLocationCount > 0 ? ' · otomatis dari jumlah lokasi' : ''}</p></div>
-                      {isRepeatable ? <div className="flex items-center gap-3"><button type="button" aria-label={`Kurangi ${a.name}`} disabled={quantity <= 0} onClick={() => setAddonQuantities((q) => ({ ...q, [a.id]: Math.max(0, (q[a.id] || 0) - 1) }))} className="h-9 w-9 rounded-full border border-black/10 text-lg disabled:opacity-30 dark:border-white/10">−</button><span className="w-6 text-center font-semibold tabular-nums">{quantity}</span><button type="button" aria-label={`Tambah ${a.name}`} disabled={quantity >= 20} onClick={() => setAddonQuantities((q) => ({ ...q, [a.id]: Math.min(20, (q[a.id] || 0) + 1) }))} className="h-9 w-9 rounded-full border border-black/10 text-lg dark:border-white/10">+</button></div>
+                      {isRepeatable ? <div className="flex items-center gap-3"><button type="button" aria-label={`Kurangi ${a.name}`} disabled={quantity <= 0} onClick={() => setAddonQuantities((q) => ({ ...q, [a.id]: Math.max(0, (q[a.id] || 0) - 1) }))} className="h-9 w-9 rounded-full border border-black/10 text-lg disabled:opacity-30 dark:border-white/10">−</button><span className="w-6 text-center font-medium tabular-nums">{quantity}</span><button type="button" aria-label={`Tambah ${a.name}`} disabled={quantity >= 20} onClick={() => setAddonQuantities((q) => ({ ...q, [a.id]: Math.min(20, (q[a.id] || 0) + 1) }))} className="h-9 w-9 rounded-full border border-black/10 text-lg dark:border-white/10">+</button></div>
                       : a.id === 'extra_location' ? <span className="font-medium">{quantity > 0 ? `× ${quantity} · ${money(a.price * quantity)}` : '—'}</span>
                       : <label className="flex items-center gap-2"><input type="checkbox" checked={selected.includes(a.id)} onChange={(e) => setSelected((s) => e.target.checked ? [...s, a.id] : s.filter((k) => k !== a.id))} /><span className="font-medium">+{money(a.price)}</span></label>}
                     </div>
@@ -331,21 +327,21 @@ export default function BookingPage() {
             </section>
           </div>
 
-          <aside className="h-fit rounded-2xl border border-black/10 bg-[#f1efe9] p-6 dark:border-white/10 dark:bg-[#24231f] lg:sticky lg:top-28">
-            <p className="text-xs uppercase tracking-[.2em] text-neutral-500">Booking summary</p>
-            <h2 className="mt-2 font-serif text-2xl">{chosen.name}</h2>
+          <aside className="h-fit rounded-2xl border border-black/10 bg-stone-100 p-6 dark:border-white/10 dark:bg-stone-900 lg:sticky lg:top-28">
+            <p className="text-xs text-neutral-500">Booking summary</p>
+            <h2 className="mt-2 text-2xl">{chosen.name}</h2>
             <div className="mt-5 space-y-3 border-t border-black/10 pt-4 text-sm dark:border-white/10">
               <div className="flex justify-between gap-3"><span>Package</span><span>{money(base)}</span></div>
               {addons.filter((a) => addonQuantity(a.id) > 0 || (a.id === 'extra_location' && extraLocationCount > 0)).map((a) => { const qty = a.id === 'extra_location' ? extraLocationCount : addonQuantity(a.id); return <div className="flex justify-between gap-3" key={a.id}><span>{a.name}{qty > 1 ? ` × ${qty}` : ''}</span><span>{money(a.price * qty)}</span></div>; })}
             </div>
-            <div className="mt-5 flex justify-between border-t border-black/10 pt-4 dark:border-white/10"><span className="font-medium">Total estimate</span><strong className="font-serif text-2xl">{money(total)}</strong></div>
+            <div className="mt-5 flex justify-between border-t border-black/10 pt-4 dark:border-white/10"><span className="font-medium">Total estimate</span><strong className=" text-2xl">{money(total)}</strong></div>
             <p className="mt-3 text-xs leading-5 text-neutral-500">Harga final dan ketersediaan jadwal dikonfirmasi admin. Extended Group dihitung per peserta.</p>
             {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-            <button disabled={loading} className="mt-6 w-full rounded-full bg-black px-5 py-4 text-sm font-medium text-white transition hover:bg-neutral-700 disabled:opacity-50 dark:bg-stone-100 dark:text-neutral-900">{loading ? 'Mengirim…' : 'Send booking via WhatsApp ↗'}</button>
+            <button disabled={loading} className="mt-6 w-full rounded-lg bg-amber-700 px-5 py-4 text-sm font-medium text-white transition hover:bg-amber-800 disabled:opacity-50">{loading ? 'Mengirim…' : 'Send booking via WhatsApp'}</button>
             <p className="mt-3 text-center text-xs text-neutral-500">Dengan mengirim, booking tersimpan sebagai Pending.</p>
           </aside>
         </form>
-        <div className="mt-10 rounded-2xl bg-[#eeeae2] p-6 text-sm leading-6 text-neutral-600 dark:bg-[#24231f] dark:text-neutral-300">
+        <div className="mt-10 rounded-2xl bg-stone-100 p-6 text-sm leading-6 text-neutral-600 dark:bg-stone-900 dark:text-neutral-300">
           <strong>Ketentuan sesi:</strong> hadir 10–15 menit lebih awal. Toleransi keterlambatan maksimal 45 menit; keterlambatan dapat mengurangi durasi sesi. Perubahan jam dapat memengaruhi pencahayaan. Hubungi fotografer jika terlambat.
         </div>
       </section>

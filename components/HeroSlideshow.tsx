@@ -46,17 +46,18 @@ export default function HeroSlideshow({ images, interval = 12000 }: HeroSlidesho
 
   return (
     <div
-      className="absolute inset-0 select-none"
+      className="select-none"
       onContextMenu={(event) => event.preventDefault()}
       onDragStart={(event) => event.preventDefault()}
       aria-label="inStories creative portfolio slideshow"
     >
+      <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800">
       {previousIndex !== null && images[previousIndex] && (
         <Image
           src={images[previousIndex]}
           alt=""
           fill
-          sizes="100vw"
+          sizes="(max-width: 768px) 100vw, 448px"
           quality={75}
           draggable={false}
           aria-hidden="true"
@@ -68,11 +69,16 @@ export default function HeroSlideshow({ images, interval = 12000 }: HeroSlidesho
         src={image}
         alt="inStories creative portfolio photography"
         fill
-        sizes="100vw"
+        sizes="(max-width: 768px) 100vw, 448px"
         quality={75}
         draggable={false}
         className={`object-cover transition-opacity duration-[1800ms] ease-in-out ${previousIndex !== null && !isFading ? 'opacity-0' : 'opacity-100'}`}
 />
+      </div>
+      {/* Frame number, as on a contact sheet */}
+      <p className="mt-2 text-right font-mono text-xs tabular-nums text-stone-500">
+        {String(activeIndex + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
+      </p>
     </div>
   );
 }

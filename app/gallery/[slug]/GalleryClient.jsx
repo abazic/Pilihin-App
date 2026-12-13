@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
-  Search, HelpCircle, User, Check, Camera, CheckCircle,
+  Search, HelpCircle, Check, Camera, CheckCircle,
   Send, Maximize2, X, ChevronLeft, ChevronRight,
   CheckCircle2,
 } from "lucide-react";
@@ -152,31 +152,28 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
     previewPhoto && selectedPhotos.some((p) => p.name === previewPhoto.name);
 
   return (
-    <div className="min-h-screen bg-[#f7f7f7] dark:bg-[#0f0f0f] font-sans text-gray-800 dark:text-gray-200 pb-28">
+    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 font-sans text-gray-800 dark:text-gray-200 pb-28">
       <AppHeader
         actions={
           <div className="flex items-center gap-3 md:gap-6 text-sm text-gray-600 dark:text-gray-300">
             {sentViaWa && (
-              <span className="hidden sm:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 px-2.5 py-1 rounded-full">
+              <span className="hidden sm:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 px-2.5 py-1 rounded-full">
                 <CheckCircle2 size={12} /> Terkirim ke WA
               </span>
             )}
             <a href={"https://wa.me/" + (galleryData?.admin_whatsapp ?? "")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-gray-900 dark:hover:text-white text-sm">
               <HelpCircle size={16} /> Bantuan
             </a>
-            <button className="hidden sm:block hover:text-gray-900 dark:hover:text-white" aria-label="Profil">
-              <User size={20} />
-            </button>
           </div>
         }
       />
 
       <main className="max-w-4xl mx-auto px-6 md:px-8 mt-8">
         <div className="mb-6">
-          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-2">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
             {galleryData?.client_name ?? "Galeri Foto"}
           </p>
-          <h1 className="text-3xl font-serif text-gray-900 dark:text-white mb-2">Pilih Foto Favoritmu</h1>
+          <h1 className="text-3xl text-gray-900 dark:text-white mb-2">Pilih foto favoritmu</h1>
           <p className="text-gray-500 dark:text-gray-400 leading-relaxed text-sm">
             Tandai foto yang ingin kamu pilih, maksimal <strong className="text-gray-700 dark:text-gray-200">{maxPhotos}</strong> foto.
             Klik ikon perbesar untuk melihat foto lebih detail.
@@ -194,7 +191,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
         </div>
 
         <div className="relative w-full mb-6">
-          <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
+          <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400" />
           <input
             type="text"
             placeholder="Cari nama foto..."
@@ -205,13 +202,13 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
         </div>
 
         {filteredPhotos.length === 0 ? (
-          <p className="text-center text-sm text-gray-400 dark:text-gray-500 py-16">
+          <p className="text-center text-sm text-gray-500 dark:text-gray-400 py-16">
             {photos.length === 0
               ? "Belum ada foto di galeri ini."
               : "Tidak ada foto yang cocok dengan pencarian."}
           </p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-6">
             {filteredPhotos.map((photo, index) => {
               const isSelected = selectedPhotos.some((p) => p.name === photo.name);
               const isDisabled = !isSelected && isLimitReached;
@@ -220,42 +217,35 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
                   key={photo.id}
                   onClick={() => !isDisabled && toggleSelectPhoto(photo)}
                   className={
-                    "relative group aspect-square rounded-xl overflow-hidden " +
+                    "min-w-0 " +
                     (isDisabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer")
                   }
                 >
-                  <Image
-                    src={photo.url}
-                    alt={photo.name}
-                    fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
-                    quality={75}
-                    className="object-cover transition duration-300 group-hover:scale-105"
-/>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 opacity-80" />
-                  <div className="absolute top-3 left-3">
-                    <div className={
-                      "w-5 h-5 rounded flex items-center justify-center border transition-colors " +
-                      (isSelected
-                        ? "bg-blue-600 border-blue-600"
-                        : "bg-transparent border-white/70 group-hover:border-white")
-                    }>
-                      {isSelected && <Check size={14} className="text-white" />}
+                  <div className={"relative aspect-square overflow-hidden rounded-md bg-stone-200 dark:bg-stone-800 " + (isSelected ? "ring-2 ring-amber-600 ring-offset-2 ring-offset-stone-50 dark:ring-offset-stone-950" : "")}>
+                    <Image
+                      src={photo.url}
+                      alt={photo.name}
+                      fill
+                      sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
+                      quality={75}
+                      className="object-cover"
+                    />
+                    <div className={"absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-md border " + (isSelected ? "border-amber-700 bg-amber-700" : "border-white bg-black/30")}>
+                      {isSelected && <Check size={16} className="text-white" />}
                     </div>
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setPreviewIndex(index); }}
+                      className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-lg bg-black/50 text-white transition-colors hover:bg-black/70"
+                      aria-label="Perbesar foto"
+                    >
+                      <Maximize2 size={14} />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); setPreviewIndex(index); }}
-                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center text-white transition-colors"
-                    aria-label="Perbesar foto"
-                  >
-                    <Maximize2 size={13} />
-                  </button>
-                  <div className="absolute bottom-3 left-3">
-                    <p className="text-white text-xs font-medium tracking-wide">
-                      {photo.name.replace(/\.[^/.]+$/, "")}
-                    </p>
-                  </div>
+                  <p className="mt-2 flex gap-2 font-mono text-xs">
+                    <span className={"tabular-nums " + (isSelected ? "text-amber-700 dark:text-amber-400" : "text-stone-500")}>{String(photos.indexOf(photo) + 1).padStart(2, "0")}</span>
+                    <span className="truncate text-stone-600 dark:text-stone-400">{photo.name.replace(/\.[^/.]+$/, "")}</span>
+                  </p>
                 </div>
               );
             })}
@@ -269,7 +259,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
               type="button"
               onClick={loadMorePhotos}
               disabled={isLoadingMore}
-              className="rounded-full border border-gray-300 px-6 py-3 text-sm font-medium transition hover:bg-gray-100 disabled:cursor-wait disabled:opacity-60 dark:border-neutral-700 dark:hover:bg-neutral-800"
+              className="rounded-lg border border-gray-300 px-6 py-3 text-sm font-medium transition hover:bg-gray-100 disabled:cursor-wait disabled:opacity-60 dark:border-neutral-700 dark:hover:bg-neutral-800"
             >
               {isLoadingMore ? "Memuat foto..." : "Muat foto lainnya"}
             </button>
@@ -277,15 +267,15 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
         )}
       </main>
 
-      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-neutral-900 border-t border-gray-200 dark:border-neutral-800 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-neutral-900 border-t border-gray-200 dark:border-neutral-800 ">
         <div className="max-w-4xl mx-auto px-6 md:px-8 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-300">
+          <div className="flex flex-col gap-1 whitespace-nowrap text-sm text-gray-600 dark:text-gray-300 sm:flex-row sm:items-center sm:gap-4">
             <div className="flex items-center gap-1.5">
-              <Camera size={16} className="text-gray-400 dark:text-gray-500" />
+              <Camera size={16} className="text-gray-500 dark:text-gray-400" />
               {photos.length} foto dimuat
             </div>
             <div className="flex items-center gap-1.5">
-              <CheckCircle size={16} className="text-gray-400 dark:text-gray-500" />
+              <CheckCircle size={16} className="text-gray-500 dark:text-gray-400" />
               <span className="font-medium text-gray-900 dark:text-white">{selectedPhotos.length}</span> / {maxPhotos} dipilih
             </div>
           </div>
@@ -294,10 +284,10 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
             <button
                 onClick={handleSendToWhatsApp}
                 disabled={saving || selectedPhotos.length === 0}
-                className="flex items-center justify-center gap-2 px-5 py-3 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                className="flex items-center justify-center gap-2 px-5 py-3 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-xl text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
               >
                 <Send size={16} />
-                {saving ? "Menyimpan..." : sentViaWa ? "Kirim Ulang" : "Kirim ke WhatsApp"}
+                {saving ? "Menyimpan..." : sentViaWa ? "Kirim ulang" : "Kirim ke WhatsApp"}
             </button>
           </div>
         </div>
@@ -359,7 +349,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
                 }
               >
                 <Check size={14} />
-                {isPreviewSelected ? "Terpilih" : "Pilih Foto Ini"}
+                {isPreviewSelected ? "Terpilih" : "Pilih foto ini"}
               </button>
             </div>
           </div>
