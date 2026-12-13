@@ -4,12 +4,8 @@ import { DEFAULT_WHATSAPP_NUMBER } from '@/lib/constants';
 import { syncBookingsToGoogleSheets } from '@/lib/google-sheets';
 import { getGoogleSheetsPricelist } from '@/lib/google-sheets-pricelist';
 
-const PACKAGES: Record<string, {name:string; price:number}> = {
-  solo: {name:'Solo Graduate',price:250000}, duo:{name:'Duo Graduate',price:400000},
-  group: {name:'Group Session (3–5 orang)',price:700000}, large:{name:'Large Group (6–10 orang)',price:900000},
-  extended:{name:'Extended Group (>10 orang)',price:100000}, video:{name:'Video Package',price:600000},
-};
 const addonId = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const packageId = (name: string, type: string) => `${type}-${addonId(name)}`;
 const parsePrice = (value: unknown) => {
   const text = String(value ?? '').trim();
   const compactThousands = text.match(/(\\d+(?:[.,]\\d+)?)\\s*k\\s*$/i);
@@ -31,9 +27,10 @@ export async function POST(request: Request) {
     const time = String(body.time||'');
     const locations = Array.isArray(body.locations) ? body.locations.map((x:string)=>String(x).trim()).filter(Boolean).slice(0,5) : [];
     const packageKey = String(body.package||'');
+    const requestedPackageName = String(body.packageName||'').trim();
     const requestedParticipantsRaw = Number(body.participants||11);
     const requestedParticipants = Number.isFinite(requestedParticipantsRaw) ? Math.max(11,Math.min(100,Math.floor(requestedParticipantsRaw))) : 11;
-    const participants = packageKey==='extended' ? requestedParticipants : packageKey==='duo' ? 2 : packageKey==='group' ? 3 : packageKey==='large' ? 6 : 1;
+    const participants = requestedParticipants;
     const notes = String(body.notes||'').trim().slice(0,1000);
     const rawMoodboardLinks: unknown[] = Array.isArray(body.moodboardLinks) ? body.moodboardLinks : [];
     const moodboardLinks = rawMoodboardLinks
@@ -69,8 +66,18 @@ export async function POST(request: Request) {
     for (const item of requestedAddons) {
       requestedAddonQuantities.set(item.id, Math.max(requestedAddonQuantities.get(item.id) || 0, item.quantity));
     }
-    const pricelist = await getGoogleSheetsPricelist() as { services: Array<{ title: string; addons: Array<{ name?: unknown; price?: unknown }> }> };
+    const pricelist = await getGoogleSheetsPricelist() as { services: Array<{ title: string; photoPackages?: Array<Record<string, unknown>>; videoPackages?: Array<Record<string, unknown>>; addons: Array<{ name?: unknown; price?: unknown }> }> };
     const addonService = pricelist.services.find((item) => /graduation/i.test(item.title));
+    const availablePackages = [
+      ...(addonService?.photoPackages || []).map((item) => ({ item, type: 'photo' })),
+      ...(addonService?.videoPackages || []).map((item) => ({ item, type: 'video' })),
+    ].map(({ item, type }) => {
+      const packageName = String(item.name || '').trim();
+      const perPerson = /person|\/orang|per peserta/i.test(String(item.price || '') + ' ' + String(item.detail || ''));
+      const locationMatch = String(item.locations || '').match(/\d+/);
+      return { key: packageId(packageName, type), name: packageName, price: parsePrice(item.price), perPerson, includedLocations: locationMatch ? Number(locationMatch[0]) : 1 };
+    }).filter((item) => item.key && item.name);
+    const selected = availablePackages.find((item) => item.key === packageKey && (!requestedPackageName || item.name === requestedPackageName));
     const availableAddons = (addonService?.addons || []).map((item: { name?: unknown; price?: unknown }) => ({
       key: addonId(String(item.name || '')),
       name: String(item.name || '').trim(),
@@ -78,11 +85,10 @@ export async function POST(request: Request) {
     })).filter((item: { key: string; name: string; price: number }) => item.key && item.name && Number.isFinite(item.price));
     const addonMap = new Map<string, { key: string; name: string; price: number }>(availableAddons.map((item: { key: string; name: string; price: number }) => [item.key, item]));
     const addonKeys = Array.from(requestedAddonQuantities.keys()).filter((key) => addonMap.has(key));
-    if(name.length<2 || whatsapp.length<8 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) || locations.length===0 || !PACKAGES[packageKey]) return NextResponse.json({error:'Periksa kembali data nama, WhatsApp, jadwal, lokasi, dan paket.'},{status:400});
-    const selected = PACKAGES[packageKey];
-    const base = packageKey==='extended' ? selected.price*participants : selected.price;
-    const includedLocations: Record<string, number> = { solo: 1, duo: 2, group: 2, large: 2, extended: 1, video: 1 };
-    const extraLocationCount = Math.max(0, locations.length - (includedLocations[packageKey] ?? 1));
+    if(name.length<2 || whatsapp.length<8 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) || locations.length===0 || !selected) return NextResponse.json({error:'Periksa kembali data nama, WhatsApp, jadwal, lokasi, dan paket.'},{status:400});
+    
+    const base = selected.perPerson ? selected.price*participants : selected.price;
+    const extraLocationCount = Math.max(0, locations.length - selected.includedLocations);
     const addonsPrice = addonKeys.reduce((sum:number,key:string)=> {
       const addon = addonMap.get(key)!;
       const quantity = /lokasi|location/i.test(addon.name) ? extraLocationCount : (requestedAddonQuantities.get(key) || 0);
