@@ -83,18 +83,19 @@ export default function BookingPage() {
   useEffect(() => {
     let active = true;
     getGoogleSheetsPricelist()
-      .then((data) => {
+      .then((rawData) => {
+        const data = rawData as { services: Array<{ title: string; addons: Array<{ name?: unknown; price?: unknown }> }> };
         if (!active) return;
         // Booking saat ini hanya menyediakan paket Graduation, jadi ambil add-ons
         // dari service Graduation. Fallback hanya ke service lain yang punya add-ons.
         const service = data.services.find((item) => /graduation/i.test(item.title));
-        const items = (service?.addons || []).map((item: any) => ({
+        const items = (service?.addons || []).map((item: { name?: unknown; price?: unknown }) => ({
           id: addonId(String(item.name || '')),
           name: String(item.name || '').trim(),
           price: parsePrice(item.price),
-        })).filter((item) => item.id && item.name && item.price >= 0);
+        })).filter((item: { id: string; name: string; price: number }) => item.id && item.name && item.price >= 0);
         setAddons(items);
-        setSelected((current) => current.filter((id) => items.some((item) => item.id === id)));
+        setSelected((current) => current.filter((id) => items.some((item: { id: string; name: string; price: number }) => item.id === id)));
         setAddonsError('');
       })
       .catch((error) => {
