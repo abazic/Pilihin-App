@@ -5,14 +5,8 @@ import Link from 'next/link';
 import AppHeader from '@/components/AppHeader';
 import { getGoogleSheetsPricelist } from '@/lib/google-sheets-pricelist';
 
-const packages = [
-  { id: 'solo', name: 'Solo Graduate', desc: '1 orang · 1 jam', price: 250000 },
-  { id: 'duo', name: 'Duo Graduate', desc: '2 orang · 2 jam', price: 400000 },
-  { id: 'group', name: 'Group Session', desc: '3–5 orang · 2 jam', price: 700000 },
-  { id: 'large', name: 'Large Group', desc: '6–10 orang · 2 jam', price: 900000 },
-  { id: 'extended', name: 'Extended Group', desc: 'Lebih dari 10 orang · Rp100.000/orang', price: 100000 },
-  { id: 'video', name: 'Video Package', desc: 'Shoot & edit video graduation', price: 600000 },
-];
+type BookingPackage = { id: string; name: string; desc: string; price: number; perPerson: boolean; includedLocations: number };
+const packageId = (name: string, type: string) => `${type}-${addonId(name)}`;
 const addonId = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const parsePrice = (value: unknown) => {
   const text = String(value ?? '').trim();
@@ -68,12 +62,13 @@ export default function BookingPage() {
   const [time, setTime] = useState('');
   const [locations, setLocations] = useState<string[]>(['']);
   const [moodboardLinks, setMoodboardLinks] = useState<string[]>(['']);
-  const [pkg, setPkg] = useState('solo');
+  const [pkg, setPkg] = useState('');
+  const [packages, setPackages] = useState<BookingPackage[]>([]);
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get('package');
-    if (requested && packages.some((item) => item.id === requested)) {
+    if (requested && requested.length > 0) {
       setPkg(requested);
-      setParticipants(requested === 'extended' ? 11 : 1);
+      setParticipants(1);
     }
   }, []);
   const [participants, setParticipants] = useState(1);
@@ -85,16 +80,30 @@ export default function BookingPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const chosen = packages.find((p) => p.id === pkg)!;
+  const chosen = packages.find((p) => p.id === pkg) || packages[0] || { id: '', name: 'Paket', desc: '', price: 0, perPerson: false, includedLocations: 1 };
   useEffect(() => {
     let active = true;
     getGoogleSheetsPricelist()
       .then((rawData) => {
-        const data = rawData as { services: Array<{ title: string; addons: Array<{ name?: unknown; price?: unknown }> }> };
+        const data = rawData as { services: Array<{ title: string; photoPackages?: Array<Record<string, unknown>>; videoPackages?: Array<Record<string, unknown>>; addons: Array<{ name?: unknown; price?: unknown }> }> };
         if (!active) return;
         // Booking saat ini hanya menyediakan paket Graduation, jadi ambil add-ons
         // dari service Graduation. 
         const service = data.services.find((item) => /graduation/i.test(item.title));
+        const packageItems: BookingPackage[] = [
+          ...(service?.photoPackages || []).map((item) => ({ item, type: 'photo' as const })),
+          ...(service?.videoPackages || []).map((item) => ({ item, type: 'video' as const })),
+        ].map(({ item, type }) => {
+          const name = String(item.name || '').trim();
+          const perPerson = /person|\/orang|per peserta/i.test(String(item.price || '') + ' ' + String(item.detail || ''));
+          const locationMatch = String(item.locations || '').match(/\d+/);
+          return { id: packageId(name, type), name, desc: [item.detail, item.duration, item.locations, item.photos, item.extras].filter(Boolean).join(' · '), price: parsePrice(item.price), perPerson, includedLocations: locationMatch ? Number(locationMatch[0]) : 1 };
+        }).filter((item) => item.id && item.name);
+        setPackages(packageItems);
+        setPkg((current) => {
+          const requested = new URLSearchParams(window.location.search).get('package');
+          return requested && packageItems.some((item) => item.id === requested) ? requested : packageItems.some((item) => item.id === current) ? current : packageItems[0]?.id || '';
+        });
         const items = (service?.addons || []).map((item: { name?: unknown; price?: unknown }) => ({
           id: addonId(String(item.name || '')),
           name: String(item.name || '').trim(),
@@ -111,14 +120,13 @@ export default function BookingPage() {
     return () => { active = false; };
   }, []);
   const locationsArray = locations.map((s) => s.trim()).filter(Boolean);
-  const includedLocations: Record<string, number> = { solo: 1, duo: 2, group: 2, large: 2, extended: 1, video: 1 };
-  const extraLocationCount = Math.max(0, locationsArray.length - (includedLocations[pkg] ?? 1));
+  const extraLocationCount = Math.max(0, locationsArray.length - chosen.includedLocations);
   const extraLocationAddon = addons.find((item) => /lokasi|location/i.test(item.name));
   const addonQuantity = (id: string) => {
     const item = addons.find((addon) => addon.id === id);
     return item && item.id === extraLocationAddon?.id ? extraLocationCount : selected[id] || 0;
   };
-  const base = useMemo(() => pkg === 'extended' ? chosen.price * participants : chosen.price, [pkg, chosen.price, participants]);
+  const base = useMemo(() => chosen.perPerson ? chosen.price * participants : chosen.price, [chosen.perPerson, chosen.price, participants]);
   const addonTotal = addons.reduce((sum, item) => sum + item.price * addonQuantity(item.id), 0);
   const total = base + addonTotal;
   const field = 'mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm outline-none focus:border-amber-700 dark:border-white/10 dark:bg-[#171714] dark:text-white';
@@ -145,7 +153,7 @@ export default function BookingPage() {
       const response = await fetch('/api/booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, whatsapp: `${normalizedCountryCode}${wa}`, date, time, locations: locationsArray, moodboardLinks: moodboardLinks.map((link) => link.trim()).filter(Boolean), package: pkg, participants, addons: [...Object.entries(selected).filter(([, quantity]) => quantity > 0).map(([id, quantity]) => ({ id, quantity })), ...(extraLocationAddon && extraLocationCount > 0 ? [{ id: extraLocationAddon.id, quantity: extraLocationCount }] : [])], notes }),
+        body: JSON.stringify({ name, whatsapp: `${normalizedCountryCode}${wa}`, date, time, locations: locationsArray, moodboardLinks: moodboardLinks.map((link) => link.trim()).filter(Boolean), package: pkg, packageName: chosen.name, participants, addons: [...Object.entries(selected).filter(([, quantity]) => quantity > 0).map(([id, quantity]) => ({ id, quantity })), ...(extraLocationAddon && extraLocationCount > 0 ? [{ id: extraLocationAddon.id, quantity: extraLocationCount }] : [])], notes }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Booking gagal');
@@ -324,14 +332,14 @@ export default function BookingPage() {
               <h2 className=" text-2xl"><span className="mr-3 font-mono text-sm tabular-nums text-stone-500">02</span>Choose your package</h2>
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 {packages.map((p) => (
-                  <button type="button" key={p.id} onClick={() => { setPkg(p.id); setParticipants(p.id === 'extended' ? 11 : 1); }} className={'rounded-xl border p-4 text-left transition ' + (pkg === p.id ? 'border-amber-700 bg-amber-50 dark:bg-amber-950/20' : 'border-black/10 dark:border-white/10')}>
+                  <button type="button" key={p.id} onClick={() => { setPkg(p.id); setParticipants(p.perPerson ? 11 : 1); }} className={'rounded-xl border p-4 text-left transition ' + (pkg === p.id ? 'border-amber-700 bg-amber-50 dark:bg-amber-950/20' : 'border-black/10 dark:border-white/10')}>
                     <span className="block font-medium">{p.name}</span>
                     <span className="mt-1 block text-xs text-neutral-500">{p.desc}</span>
-                    <span className="mt-3 block text-xl">{p.id === 'extended' ? money(p.price) + ' / orang' : money(p.price)}</span>
+                    <span className="mt-3 block text-xl">{p.perPerson ? money(p.price) + ' / orang' : money(p.price)}</span>
                   </button>
                 ))}
               </div>
-              {pkg === 'extended' && (
+              {chosen.perPerson && (
                 <label className="mt-4 block text-sm">Jumlah peserta
                   <input className={field} type="number" min={11} max={100} value={participants} onChange={(e) => setParticipants(Math.max(11, Math.min(100, Number(e.target.value) || 11)))} />
                 </label>
