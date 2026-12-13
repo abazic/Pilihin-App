@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       name: String(item.name || '').trim(),
       price: parsePrice(item.price),
     })).filter((item) => item.key && item.name && Number.isFinite(item.price));
-    const addonMap = new Map(availableAddons.map((item) => [item.key, item]));
+    const addonMap = new Map(availableAddons.map((item) => [item.key, item] as const));
     const addonKeys = requestedAddonIds.filter((key) => addonMap.has(key));
     if(name.length<2 || whatsapp.length<8 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) || locations.length===0 || !PACKAGES[packageKey]) return NextResponse.json({error:'Periksa kembali data nama, WhatsApp, jadwal, lokasi, dan paket.'},{status:400});
     const selected = PACKAGES[packageKey];
