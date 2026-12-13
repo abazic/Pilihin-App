@@ -2,15 +2,17 @@ import { NextResponse } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { DEFAULT_WHATSAPP_NUMBER } from '@/lib/constants';
 import { syncBookingsToGoogleSheets } from '@/lib/google-sheets';
+import { getGoogleSheetsPricelist } from '@/lib/google-sheets-pricelist';
 
 const PACKAGES: Record<string, {name:string; price:number}> = {
   solo: {name:'Solo Graduate',price:250000}, duo:{name:'Duo Graduate',price:400000},
   group: {name:'Group Session (3–5 orang)',price:700000}, large:{name:'Large Group (6–10 orang)',price:900000},
   extended:{name:'Extended Group (>10 orang)',price:100000}, video:{name:'Video Package',price:600000},
 };
-const ADDONS: Record<string,{name:string;price:number}> = {
-  extra_hour:{name:'Extra 60 menit',price:100000}, extra_location:{name:'Extra lokasi',price:100000},
-  extra_photos:{name:'Extra 10 foto',price:50000}, same_day:{name:'Same Day Edit',price:300000},
+const addonId = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const parsePrice = (value: unknown) => {
+  const digits = String(value ?? '').replace(/[^0-9]/g, '');
+  return digits ? Number(digits) : 0;
 };
 const digits = (v:string) => v.replace(/\D/g,'');
 export async function POST(request: Request) {
@@ -47,15 +49,27 @@ export async function POST(request: Request) {
     }
     const storedNotes = [notes, validMoodboardLinks.length ? 'Referensi moodboard / photo:\n' + validMoodboardLinks.map((link, index) => `${index + 1}. ${link}`).join('\n') : '']
       .filter(Boolean).join('\n\n');
-    const addonKeys: string[] = Array.isArray(body.addons) ? Array.from(new Set((body.addons as unknown[]).filter((x): x is string => typeof x === 'string' && Object.prototype.hasOwnProperty.call(ADDONS, x)))) : [];
-    const rawAddonQuantities = body.addonQuantities && typeof body.addonQuantities === 'object' ? body.addonQuantities as Record<string, unknown> : {};
-    const addonQuantities: Record<string, number> = { extra_hour: Math.max(0, Math.min(20, Math.floor(Number(rawAddonQuantities.extra_hour) || 0))), extra_photos: Math.max(0, Math.min(20, Math.floor(Number(rawAddonQuantities.extra_photos) || 0))) };
+    const requestedAddonIds: string[] = Array.isArray(body.addons) ? Array.from(new Set((body.addons as unknown[]).filter((x): x is string => typeof x === 'string'))) : [];
+    const pricelist = await getGoogleSheetsPricelist();
+    const addonService = pricelist.services.find((item) => /graduation/i.test(item.title) && item.addons.length)
+      || pricelist.services.find((item) => item.addons.length);
+    const availableAddons = (addonService?.addons || []).map((item) => ({
+      key: addonId(String(item.name || '')),
+      name: String(item.name || '').trim(),
+      price: parsePrice(item.price),
+    })).filter((item) => item.key && item.name && Number.isFinite(item.price));
+    const addonMap = new Map(availableAddons.map((item) => [item.key, item]));
+    const addonKeys = requestedAddonIds.filter((key) => addonMap.has(key));
     if(name.length<2 || whatsapp.length<8 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) || locations.length===0 || !PACKAGES[packageKey]) return NextResponse.json({error:'Periksa kembali data nama, WhatsApp, jadwal, lokasi, dan paket.'},{status:400});
     const selected = PACKAGES[packageKey];
     const base = packageKey==='extended' ? selected.price*participants : selected.price;
     const includedLocations: Record<string, number> = { solo: 1, duo: 2, group: 2, large: 2, extended: 1, video: 1 };
     const extraLocationCount = Math.max(0, locations.length - (includedLocations[packageKey] ?? 1));
-    const addonsPrice = addonKeys.reduce((sum:number,key:string)=>sum + (key==='extra_location' ? ADDONS[key].price*extraLocationCount : ADDONS[key].price),0) + addonQuantities.extra_hour * ADDONS.extra_hour.price + addonQuantities.extra_photos * ADDONS.extra_photos.price;
+    const addonsPrice = addonKeys.reduce((sum:number,key:string)=> {
+      const addon = addonMap.get(key)!;
+      const quantity = /lokasi|location/i.test(addon.name) ? extraLocationCount : 1;
+      return sum + addon.price * quantity;
+    }, 0);
     const total = base+addonsPrice;
     const bookingCode = 'PF-'+Date.now().toString().slice(-8);
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -66,7 +80,7 @@ export async function POST(request: Request) {
     });
     const {error} = await supabase.from('booking_requests').insert({
       booking_code:bookingCode,customer_name:name,whatsapp,session_date:date,session_time:time,
-      locations,package_key:packageKey,package_name:selected.name,participants,addons:[...addonKeys.map((key:string)=>({...ADDONS[key],key,quantity:key==='extra_location'?extraLocationCount:1})), ...Object.entries(addonQuantities).filter(([,quantity])=>quantity>0).map(([key,quantity])=>({...ADDONS[key],key,quantity}))],
+      locations,package_key:packageKey,package_name:selected.name,participants,addons:addonKeys.map((key:string)=>{ const addon=addonMap.get(key)!; return {...addon,key,quantity:/lokasi|location/i.test(addon.name)?extraLocationCount:1}; }).filter((addon:any)=>addon.quantity>0),
       base_price:base,addons_price:addonsPrice,total_price:total,notes:storedNotes,status:'pending'
     });
     if(error) { console.error('Booking insert failed',error); return NextResponse.json({error:'Booking belum dapat disimpan. Coba lagi beberapa saat.'},{status:500}); }
@@ -76,7 +90,7 @@ export async function POST(request: Request) {
         booking_code: bookingCode, created_at: new Date().toISOString(),
         customer_name: name, whatsapp, session_date: date, session_time: time,
         package_name: selected.name, participants, locations,
-        addons: [...addonKeys.map((key:string) => ({ name: ADDONS[key].name, quantity: key === 'extra_location' ? extraLocationCount : 1 })), ...Object.entries(addonQuantities).filter(([,quantity]) => quantity > 0).map(([key,quantity]) => ({ name: ADDONS[key].name, quantity }))],
+        addons: addonKeys.map((key:string) => { const addon=addonMap.get(key)!; return { name:addon.name, quantity:/lokasi|location/i.test(addon.name)?extraLocationCount:1 }; }).filter((addon:any)=>addon.quantity>0),
         moodboard_links: validMoodboardLinks, notes: storedNotes,
         total_price: total, status: 'pending', admin_notes: ''
       }]);
@@ -86,7 +100,7 @@ export async function POST(request: Request) {
     const {data:waSetting}=await supabase.from('settings').select('value').eq('key','whatsapp_number').maybeSingle();
     const wa=digits(String(waSetting?.value||DEFAULT_WHATSAPP_NUMBER));
     const fmt=(n:number)=>'Rp '+n.toLocaleString('id-ID');
-    const addonLines = [...addonKeys.map((key:string) => ({ key, quantity: key === 'extra_location' ? extraLocationCount : 1 })), ...Object.entries(addonQuantities).filter(([,quantity]) => quantity > 0).map(([key,quantity]) => ({ key, quantity }))].filter(({key,quantity}) => key !== 'extra_location' || quantity > 0).map(({key,quantity}) => `${ADDONS[key].name}${quantity > 1 ? ` (×${quantity})` : ''}: ${fmt(ADDONS[key].price * quantity)}`);
+    const addonLines = addonKeys.map((key:string) => { const addon=addonMap.get(key)!; const quantity=/lokasi|location/i.test(addon.name)?extraLocationCount:1; return { addon, quantity }; }).filter(({quantity})=>quantity>0).map(({addon,quantity}) => `${addon.name}${quantity > 1 ? ` (×${quantity})` : ''}: ${fmt(addon.price * quantity)}`);
     const message=[`BOOKING REQUEST · ${bookingCode}`,`Nama: ${name}`,`WhatsApp: ${whatsapp}`,`Tanggal: ${date}`,`Jam: ${time}`,`Lokasi (${locations.length}):\n${locations.map((location:string,index:number)=>`${index+1}. ${location}`).join('\n')}`,`Paket: ${selected.name}`,`Peserta: ${participants}`,`Harga paket: ${fmt(base)}`,`Add-on:\n${addonLines.join('\n')||'-'}`,`Total add-on: ${fmt(addonsPrice)}`,`TOTAL ESTIMASI: ${fmt(total)}`,`Catatan: ${notes||'-'}`,...(validMoodboardLinks.length ? [`Referensi moodboard / photo:\n${validMoodboardLinks.map((link:string,index:number)=>`${index+1}. ${link}`).join('\n')}`] : []),`Status: Menunggu konfirmasi admin`].join('\n');
     return NextResponse.json({bookingCode,total,whatsappUrl:`https://wa.me/${wa}?text=${encodeURIComponent(message)}`});
   } catch { return NextResponse.json({error:'Permintaan tidak valid.'},{status:400}); }
