@@ -71,7 +71,7 @@ export default function BookingPage() {
     }
   }, []);
   const [participants, setParticipants] = useState(1);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<Record<string, number>>({});
   const [addons, setAddons] = useState<Array<{ id: string; name: string; price: number }>>([]);
   const [addonsLoading, setAddonsLoading] = useState(true);
   const [addonsError, setAddonsError] = useState('');
@@ -87,7 +87,7 @@ export default function BookingPage() {
         const data = rawData as { services: Array<{ title: string; addons: Array<{ name?: unknown; price?: unknown }> }> };
         if (!active) return;
         // Booking saat ini hanya menyediakan paket Graduation, jadi ambil add-ons
-        // dari service Graduation. Fallback hanya ke service lain yang punya add-ons.
+        // dari service Graduation. 
         const service = data.services.find((item) => /graduation/i.test(item.title));
         const items = (service?.addons || []).map((item: { name?: unknown; price?: unknown }) => ({
           id: addonId(String(item.name || '')),
@@ -95,7 +95,7 @@ export default function BookingPage() {
           price: parsePrice(item.price),
         })).filter((item: { id: string; name: string; price: number }) => item.id && item.name && item.price >= 0);
         setAddons(items);
-        setSelected((current) => current.filter((id) => items.some((item: { id: string; name: string; price: number }) => item.id === id)));
+        setSelected((current) => Object.fromEntries(Object.entries(current).filter(([id]) => items.some((item: { id: string; name: string; price: number }) => item.id === id))));
         setAddonsError('');
       })
       .catch((error) => {
@@ -110,7 +110,7 @@ export default function BookingPage() {
   const extraLocationAddon = addons.find((item) => /lokasi|location/i.test(item.name));
   const addonQuantity = (id: string) => {
     const item = addons.find((addon) => addon.id === id);
-    return item && item.id === extraLocationAddon?.id ? extraLocationCount : selected.includes(id) ? 1 : 0;
+    return item && item.id === extraLocationAddon?.id ? extraLocationCount : selected[id] || 0;
   };
   const base = useMemo(() => pkg === 'extended' ? chosen.price * participants : chosen.price, [pkg, chosen.price, participants]);
   const addonTotal = addons.reduce((sum, item) => sum + item.price * addonQuantity(item.id), 0);
@@ -139,7 +139,7 @@ export default function BookingPage() {
       const response = await fetch('/api/booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, whatsapp: `${normalizedCountryCode}${wa}`, date, time, locations: locationsArray, moodboardLinks: moodboardLinks.map((link) => link.trim()).filter(Boolean), package: pkg, participants, addons: [...selected, ...(extraLocationAddon && extraLocationCount > 0 ? [extraLocationAddon.id] : [])], notes }),
+        body: JSON.stringify({ name, whatsapp: `${normalizedCountryCode}${wa}`, date, time, locations: locationsArray, moodboardLinks: moodboardLinks.map((link) => link.trim()).filter(Boolean), package: pkg, participants, addons: [...Object.entries(selected).filter(([, quantity]) => quantity > 0).map(([id, quantity]) => ({ id, quantity })), ...(extraLocationAddon && extraLocationCount > 0 ? [{ id: extraLocationAddon.id, quantity: extraLocationCount }] : [])], notes }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Booking gagal');
@@ -341,7 +341,7 @@ export default function BookingPage() {
                   return (
                     <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 p-4 text-sm dark:border-white/10">
                       <div className="min-w-0"><p className="font-medium">{a.name}</p><p className="mt-1 text-xs text-neutral-500">{money(a.price)}{isExtraLocation && extraLocationCount > 0 ? ' · otomatis dari jumlah lokasi' : ''}</p></div>
-                      {isExtraLocation ? <span className="font-medium">{quantity > 0 ? `× ${quantity} · ${money(a.price * quantity)}` : '—'}</span> : <label className="flex items-center gap-2"><input type="checkbox" checked={selected.includes(a.id)} onChange={(e) => setSelected((s) => e.target.checked ? [...s, a.id] : s.filter((k) => k !== a.id))} /><span className="font-medium">+{money(a.price)}</span></label>}
+                      {isExtraLocation ? <span className="font-medium">{quantity > 0 ? `× ${quantity} · ${money(a.price * quantity)}` : '—'}</span> : <div className="flex items-center gap-3"><div className="flex items-center gap-2"><button type="button" aria-label={`Kurangi ${a.name}`} disabled={quantity <= 0} onClick={() => setSelected((current) => ({ ...current, [a.id]: Math.max(0, quantity - 1) }))} className="h-8 w-8 rounded-full border border-black/15 text-lg disabled:opacity-30 dark:border-white/15">−</button><span className="min-w-5 text-center font-medium tabular-nums">{quantity}</span><button type="button" aria-label={`Tambah ${a.name}`} onClick={() => setSelected((current) => ({ ...current, [a.id]: Math.min(99, quantity + 1) }))} disabled={quantity >= 99} className="h-8 w-8 rounded-full border border-black/15 text-lg disabled:opacity-30 dark:border-white/15">+</button></div><span className="whitespace-nowrap text-xs font-medium text-neutral-600 dark:text-neutral-300">{money(a.price * quantity)}</span></div>}
                     </div>
                   );
                 })}
