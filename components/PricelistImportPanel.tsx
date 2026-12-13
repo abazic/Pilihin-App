@@ -80,7 +80,7 @@ export default function PricelistImportPanel({ current, onApply }: {
   return (
     <section className="space-y-4 rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/50 dark:bg-amber-950/10">
       <div>
-        <h2 className="font-semibold text-gray-900 dark:text-white">Import Pricelist dari Spreadsheet</h2>
+        <h2 className="font-medium text-gray-900 dark:text-white">Import Pricelist dari Spreadsheet</h2>
         <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">Upload Excel (.xlsx) atau CSV, atau ambil dari Google Sheets yang sudah dibagikan sebagai viewer.</p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
@@ -97,13 +97,13 @@ export default function PricelistImportPanel({ current, onApply }: {
         </div>
       </div>
       <div className="rounded-lg border border-gray-200 bg-white p-3 text-xs text-gray-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
-        <p className="font-semibold text-gray-800 dark:text-gray-200">Format kolom yang didukung</p>
+        <p className="font-medium text-gray-800 dark:text-gray-200">Format kolom yang didukung</p>
         <p className="mt-1">Service, Kategori (photo/video/addon), Nama, Harga, Detail, Durasi, Lokasi, Foto, Extras, Deskripsi Service. Baris pertama wajib berisi header. Nama kolom boleh menggunakan bahasa Indonesia atau Inggris.</p>
       </div>
       {message && <p role="status" className="text-sm text-gray-700 dark:text-gray-300">{message}</p>}
       {preview && <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold">{preview.length} service terdeteksi · Preview</p>
+          <p className="text-sm font-medium">{preview.length} service terdeteksi · Preview</p>
           <label className="flex items-center gap-2 text-sm">Mode impor
             <select value={mode} onChange={event => setMode(event.target.value as 'merge' | 'replace')} className="rounded-lg border border-gray-300 bg-white p-2 dark:border-neutral-700 dark:bg-neutral-950">
               <option value="merge">Gabungkan / perbarui yang cocok</option>
@@ -113,13 +113,13 @@ export default function PricelistImportPanel({ current, onApply }: {
         </div>
         <div className="max-h-72 space-y-2 overflow-auto rounded-lg border border-gray-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
           {preview.map(service => <div key={service.id} className="border-b border-gray-100 pb-2 last:border-0 dark:border-neutral-800">
-            <p className="font-semibold text-sm">{service.title}</p>
+            <p className="font-medium text-sm">{service.title}</p>
             <p className="text-xs text-gray-500">{service.photoPackages.length} paket foto · {service.videoPackages.length} paket video · {service.addons.length} add-on</p>
             {[...service.photoPackages, ...service.videoPackages, ...service.addons].slice(0, 4).map((item, index) => <p key={index} className="mt-1 text-xs text-gray-600 dark:text-gray-400">{item.name} — {item.price}</p>)}
           </div>)}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={apply} className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800">Terapkan ke Form Pricelist</button>
+          <button type="button" onClick={apply} className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white hover:bg-amber-800">Terapkan ke Form Pricelist</button>
           <button type="button" onClick={() => { setPreview(null); setMessage('Preview dibatalkan. Data pricelist tidak berubah.'); }} className="rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-neutral-700">Batal</button>
         </div>
       </div>}

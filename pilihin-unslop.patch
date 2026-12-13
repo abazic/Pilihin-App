@@ -1,0 +1,1976 @@
+diff --git a/app/403/page.tsx b/app/403/page.tsx
+index 8812ede..f84cd9c 100644
+--- a/app/403/page.tsx
++++ b/app/403/page.tsx
+@@ -2,17 +2,17 @@ import Link from 'next/link'
+ 
+ export default function ForbiddenPage() {
+   return (
+-    <main className="min-h-screen bg-[#F8F8F6] flex flex-col justify-center items-center px-6 py-12 text-[#222222]">
+-      <div className="max-w-md w-full text-center space-y-6 bg-white p-8 rounded-2xl border border-[#E5E5E0] shadow-sm">
+-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-50 text-red-600 font-semibold text-lg">
++    <main className="min-h-screen bg-stone-50 dark:bg-stone-950 flex flex-col justify-center items-center px-6 py-12 text-stone-900 dark:text-stone-100">
++      <div className="max-w-md w-full text-center space-y-6 bg-white dark:bg-stone-900 p-8 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm">
++        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-50 text-red-600 font-medium text-lg">
+           403
+         </div>
+ 
+         <div className="space-y-2">
+-          <h1 className="text-2xl font-serif font-medium tracking-tight text-[#1A1A1A]">
++          <h1 className="text-2xl font-medium tracking-tight text-stone-900 dark:text-white">
+             Akses Ditolak
+           </h1>
+-          <p className="text-sm text-[#666666] leading-relaxed">
++          <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+             Akun Anda tidak memiliki hak akses admin untuk membuka halaman ini. Silakan kembali ke halaman utama atau hubungi administrator.
+           </p>
+         </div>
+@@ -20,7 +20,7 @@ export default function ForbiddenPage() {
+         <div className="pt-2">
+           <Link
+             href="/"
+-            className="w-full inline-flex justify-center items-center px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-[#262626] hover:bg-[#383838] transition-colors"
++            className="w-full inline-flex justify-center items-center px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-stone-900 dark:bg-stone-100 dark:text-stone-900 hover:bg-stone-700 dark:hover:bg-white transition-colors"
+           >
+             Kembali ke Beranda
+           </Link>
+diff --git a/app/admin/page.tsx b/app/admin/page.tsx
+index a0ed519..b5d1b21 100644
+--- a/app/admin/page.tsx
++++ b/app/admin/page.tsx
+@@ -8,7 +8,7 @@ import { extractFolderId } from '@/lib/gdrive';
+ import { DEFAULT_WHATSAPP_NUMBER } from '@/lib/constants';
+ import BroadcastModal from '@/components/BroadcastModal';
+ import AppHeader from '@/components/AppHeader';
+-import {
++import { Star,
+   FileText, Bell, ChevronDown, User as UserIcon, Calendar,
+   Link as LinkIcon, ExternalLink, Trash2, Copy, Check, Plus,
+   Phone, MessageSquare, CheckCircle2, ListFilter, Megaphone,
+@@ -60,10 +60,10 @@ interface PhotoSelection {
+ 
+ // ─── Class bantu (supaya konsisten di light & dark) ───────────────────────────
+ const CARD = 'bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 shadow-sm';
+-const INPUT = 'w-full p-2.5 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm bg-white dark:bg-neutral-950 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none focus:border-gray-500 dark:focus:border-neutral-500 transition-all';
++const INPUT = 'w-full p-2.5 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm bg-white dark:bg-neutral-950 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none focus:border-gray-500 dark:focus:border-neutral-500 transition-colors';
+ const BTN_GHOST = 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-neutral-800';
+ const BTN_SECONDARY = 'bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-neutral-700';
+-const TH = 'py-3 px-4 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider bg-gray-50/50 dark:bg-neutral-800/40';
++const TH = 'py-3 px-4 text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-neutral-800/40';
+ 
+ function formatTimeAgo(dateStr: string): string {
+   const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+@@ -208,20 +208,20 @@ function AdminBookingsPanel() {
+     return groups;
+   }, {});
+   const money = (amount: number) => 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+-  const pill = (status: string) => 'rounded-full px-3 py-1 text-xs font-medium ' +
++  const pill = (status: string) => 'rounded-lg px-3 py-1 text-xs font-medium ' +
+     (status === 'confirmed' ? 'bg-green-100 text-green-700' : status === 'rejected' ? 'bg-red-100 text-red-700' : status === 'completed' ? 'bg-neutral-200 text-neutral-700' : 'bg-amber-100 text-amber-800');
+   return (
+     <section className="space-y-6">
+       <header className="flex flex-wrap items-end justify-between gap-4">
+-        <div><p className="text-xs uppercase tracking-[.25em] text-amber-800 dark:text-amber-400">Admin · Reservation</p><h1 className="mt-2 font-serif text-3xl text-gray-900 dark:text-white">Photo Bookings</h1><p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Kelola permintaan booking, konfirmasi jadwal, dan status sesi.</p></div>
++        <div><h1 className="text-2xl font-medium text-gray-900 dark:text-white">Photo bookings</h1><p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Kelola permintaan booking, konfirmasi jadwal, dan status sesi.</p></div>
+         <div className="flex flex-wrap gap-2"><button type="button" onClick={syncSheets} disabled={syncingSheets || busy} className={`rounded-lg px-4 py-2 text-sm ${BTN_SECONDARY} disabled:opacity-50`}>{syncingSheets ? 'Syncing...' : 'Sync Spreadsheet'}</button><button type="button" onClick={load} disabled={busy} className={`rounded-lg px-4 py-2 text-sm ${BTN_SECONDARY} disabled:opacity-50`}>{busy ? 'Memuat...' : 'Refresh'}</button></div>
+       </header>
+-      <div className="grid gap-3 sm:grid-cols-4">
+-        {(['pending','confirmed','rejected','completed'] as const).map(status => <div key={status} className={`${CARD} rounded-xl p-4`}><p className="text-xs uppercase text-gray-500 dark:text-gray-400">{bookingStatusText[status]}</p><p className="mt-1 font-serif text-3xl">{items.filter(item => item.status === status).length}</p></div>)}
++      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
++        {(['pending','confirmed','rejected','completed'] as const).map(status => <div key={status} className={`${CARD} rounded-xl p-4`}><p className="text-xs text-gray-500 dark:text-gray-400">{bookingStatusText[status]}</p><p className="mt-1 text-3xl tabular-nums">{items.filter(item => item.status === status).length}</p></div>)}
+       </div>
+       <section className={`${CARD} rounded-2xl p-4 sm:p-5 space-y-4`}>
+         <div className="flex flex-wrap items-center justify-between gap-3">
+-          <div><h2 className="text-lg font-semibold text-gray-900 dark:text-white">Kalender Booking Terkonfirmasi</h2><p className="text-xs text-gray-500 dark:text-gray-400">Menampilkan jadwal booking dengan status Confirmed.</p></div>
++          <div><h2 className="text-lg font-medium text-gray-900 dark:text-white">Kalender Booking Terkonfirmasi</h2><p className="text-xs text-gray-500 dark:text-gray-400">Menampilkan jadwal booking dengan status Confirmed.</p></div>
+           <div className="flex items-center gap-2">
+             <button type="button" onClick={() => setCalendarMonth(new Date(calendarYear, calendarMonthIndex - 1, 1))} className={`rounded-lg px-3 py-2 text-sm ${BTN_SECONDARY}`} aria-label="Bulan sebelumnya">‹</button>
+             <span className="min-w-32 text-center text-sm font-medium text-gray-800 dark:text-gray-200">{calendarMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</span>
+@@ -229,7 +229,7 @@ function AdminBookingsPanel() {
+           </div>
+         </div>
+         <div className="grid grid-cols-7 gap-1 text-center">
+-          {["Min","Sen","Sel","Rab","Kam","Jum","Sab"].map(day => <div key={day} className="py-2 text-[11px] font-semibold uppercase text-gray-400">{day}</div>)}
++          {["Min","Sen","Sel","Rab","Kam","Jum","Sab"].map(day => <div key={day} className="py-2 text-[11px] font-medium text-gray-500">{day}</div>)}
+           {Array.from({ length: calendarOffset }, (_, index) => <div key={`empty-${index}`} className="min-h-16 rounded-lg bg-gray-50/60 dark:bg-neutral-950/40 sm:min-h-24" />)}
+           {Array.from({ length: calendarDays }, (_, index) => {
+             const day = index + 1;
+@@ -240,7 +240,7 @@ function AdminBookingsPanel() {
+             return <div key={dateKey} className={`min-h-16 rounded-lg border p-1 text-left sm:min-h-24 sm:p-2 ${isToday ? "border-amber-500 bg-amber-50/60 dark:bg-amber-950/20" : "border-gray-100 dark:border-neutral-800"}`}>
+               <div className={`text-xs font-medium ${isToday ? "text-amber-700 dark:text-amber-400" : "text-gray-600 dark:text-gray-300"}`}>{day}</div>
+               <div className="mt-1 space-y-1">
+-                {dayBookings.slice(0, 2).map(booking => <div key={booking.id} title={`${booking.customer_name} · ${booking.session_time}`} className="truncate rounded bg-green-100 px-1 py-1 text-[9px] leading-tight text-green-800 dark:bg-green-950/60 dark:text-green-300 sm:text-[11px]">{booking.session_time} {booking.customer_name}</div>)}
++                {dayBookings.slice(0, 2).map(booking => <div key={booking.id} title={`${booking.customer_name} · ${booking.session_time}`} className="truncate rounded-sm bg-green-100 px-1 py-1 text-[9px] leading-tight text-green-800 dark:bg-green-950/60 dark:text-green-300 sm:text-[11px]">{booking.session_time} {booking.customer_name}</div>)}
+                 {dayBookings.length > 2 && <p className="px-1 text-[9px] text-gray-500">+{dayBookings.length - 2} lainnya</p>}
+               </div>
+             </div>;
+@@ -255,14 +255,14 @@ function AdminBookingsPanel() {
+       {message && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{message}</p>}
+       {busy && items.length === 0 ? <p className="py-12 text-center text-sm text-gray-500">Memuat booking...</p> : shown.length === 0 ? <p className={`${CARD} rounded-2xl border-dashed p-12 text-center text-sm text-gray-500 dark:text-gray-400`}>Belum ada booking yang cocok.</p> : <div className="space-y-4">
+         {shown.map(booking => <article key={booking.id} className={`${CARD} rounded-2xl p-5`}>
+-          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs tracking-wider text-gray-400">{booking.booking_code}</p><h2 className="mt-1 text-xl font-medium text-gray-900 dark:text-white">{booking.customer_name}</h2><p className="text-sm text-gray-500">{booking.session_date} · {booking.session_time}</p></div><span className={pill(booking.status)}>{bookingStatusText[booking.status]}</span></div>
++          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs text-gray-500">{booking.booking_code}</p><h2 className="mt-1 text-xl font-medium text-gray-900 dark:text-white">{booking.customer_name}</h2><p className="text-sm text-gray-500">{booking.session_date} · {booking.session_time}</p></div><span className={pill(booking.status)}>{bookingStatusText[booking.status]}</span></div>
+           <div className="mt-4 grid gap-2 text-sm text-gray-700 dark:text-gray-300 sm:grid-cols-2">
+             <p><span className="text-gray-500">WhatsApp:</span> {booking.whatsapp}</p><p><span className="text-gray-500">Paket:</span> {booking.package_name} ({booking.participants} peserta)</p>
+             <p><span className="text-gray-500">Lokasi:</span> {booking.locations?.join(' / ') || '-'}</p><p><span className="text-gray-500">Add-ons:</span> {booking.addons?.map(addon => addon.name).join(', ') || '-'}</p>
+-            <p className="font-semibold">Total: {money(booking.total_price)}</p><p><span className="text-gray-500">Catatan klien:</span> {booking.notes || '-'}</p>
++            <p className="font-medium">Total: {money(booking.total_price)}</p><p><span className="text-gray-500">Catatan klien:</span> {booking.notes || '-'}</p>
+           </div>
+           <label className="mt-4 block text-xs text-gray-500">Catatan admin<textarea id={'admin-booking-note-' + booking.id} defaultValue={booking.admin_notes || ''} rows={2} className={`${INPUT} mt-2`} /></label>
+-          <div className="mt-3 flex flex-wrap gap-2"><a href={'https://wa.me/' + booking.whatsapp.replace(/\\D/g,'')} target="_blank" rel="noopener noreferrer" className="rounded-full border border-green-700/30 px-4 py-2 text-sm text-green-700 dark:text-green-400">Chat klien ↗</a>{(['pending','confirmed','rejected','completed'] as const).map(status => <button type="button" key={status} disabled={busy} onClick={() => update(booking,status)} className="rounded-full border border-gray-300 px-3 py-2 text-xs transition hover:bg-gray-100 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800">{status === 'confirmed' ? 'Confirm' : status === 'rejected' ? 'Reject' : status === 'completed' ? 'Complete' : 'Set pending'}</button>)}<button type="button" disabled={busy || deletingId !== null} onClick={() => deleteBooking(booking)} className="rounded-full border border-red-300 px-3 py-2 text-xs text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30">{deletingId === booking.id ? 'Menghapus...' : <><Trash2 size={13} className="mr-1 inline" />Hapus</>}</button></div>
++          <div className="mt-3 flex flex-wrap gap-2"><a href={'https://wa.me/' + booking.whatsapp.replace(/\\D/g,'')} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-green-700/30 px-4 py-2 text-sm text-green-700 dark:text-green-400">Chat klien</a>{(['pending','confirmed','rejected','completed'] as const).map(status => <button type="button" key={status} disabled={busy} onClick={() => update(booking,status)} className="rounded-lg border border-gray-300 px-3 py-2 text-xs transition hover:bg-gray-100 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800">{status === 'confirmed' ? 'Confirm' : status === 'rejected' ? 'Reject' : status === 'completed' ? 'Complete' : 'Set pending'}</button>)}<button type="button" disabled={busy || deletingId !== null} onClick={() => deleteBooking(booking)} className="rounded-lg border border-red-300 px-3 py-2 text-xs text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30">{deletingId === booking.id ? 'Menghapus...' : <><Trash2 size={13} className="mr-1 inline" />Hapus</>}</button></div>
+         </article>)}
+       </div>}
+     </section>
+@@ -555,7 +555,7 @@ export default function HomePage() {
+       if (!response.ok) throw new Error(result.error || 'Gagal menyimpan kontak.');
+       setAdminInfo(prev => ({ ...prev, whatsapp: result.whatsapp }));
+       setSocialLinks(result.socialLinks);
+-      alert('Kontak berhasil diperbarui!');
++      alert('Kontak berhasil diperbarui.');
+     } catch (error) {
+       alert(error instanceof Error ? 'Gagal menyimpan contact: ' + error.message : 'Terjadi kesalahan saat menyimpan contact.');
+     }
+@@ -602,7 +602,7 @@ export default function HomePage() {
+ 
+   const handleSave = async (e: React.FormEvent) => {
+     e.preventDefault();
+-    if (!formData.clientName || !formData.gdriveUrl) { alert('Mohon isi Nama Klien dan Link Google Drive!'); return; }
++    if (!formData.clientName || !formData.gdriveUrl) { alert('Mohon isi Nama Klien dan Link Google Drive.'); return; }
+     setLoading(true);
+     try {
+       const folderId = extractFolderId(formData.gdriveUrl);
+@@ -616,14 +616,14 @@ export default function HomePage() {
+       if (editingId) {
+         const { error } = await supabase.from('galleries').update(payload).eq('id', editingId);
+         if (error) alert('Gagal memperbarui: ' + error.message);
+-        else { alert('Berhasil diperbarui!'); handleResetForm(); fetchClients(); }
++        else { alert('Berhasil diperbarui.'); handleResetForm(); fetchClients(); }
+       } else {
+         const { error } = await supabase.from('galleries').insert([payload]);
+         if (error) alert('Gagal menyimpan: ' + error.message);
+         else {
+           setCreatedSlug(generatedSlug);
+           await supabase.from('notifications').insert([{ title: 'Klien Baru Berhasil Dibuat', body: `Galeri untuk "${formData.clientName}" siap digunakan.`, read: false }]);
+-          alert('Berhasil disimpan!'); handleResetForm(); fetchClients();
++          alert('Berhasil disimpan.'); handleResetForm(); fetchClients();
+         }
+       }
+     } catch (err: unknown) {
+@@ -653,7 +653,7 @@ export default function HomePage() {
+         max_photos: client.max_photos, event_date: client.event_date, expire_date: client.expire_date, notes: client.notes
+       }]);
+       if (error) alert('Gagal menduplikat: ' + error.message);
+-      else { alert('Berhasil diduplikat!'); fetchClients(); }
++      else { alert('Berhasil diduplikat.'); fetchClients(); }
+     } catch { alert('Terjadi kesalahan.'); }
+   };
+ 
+@@ -671,7 +671,7 @@ export default function HomePage() {
+   };
+ 
+   return (
+-    <div className="min-h-screen bg-[#f7f7f7] dark:bg-[#0f0f0f] font-sans text-gray-800 dark:text-gray-200 flex flex-col">
++    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 font-sans text-gray-800 dark:text-gray-200 flex flex-col">
+ 
+       {/* ── Header ─────────────────────────────────────────────────────────── */}
+       <AppHeader
+@@ -702,7 +702,7 @@ export default function HomePage() {
+         }
+         actions={
+         <>
+-          <div className="flex items-center gap-4 relative">
++          <div className="flex items-center gap-0 sm:gap-4 relative">
+ 
+           <div className="relative">
+             <button type="button"
+@@ -724,8 +724,8 @@ export default function HomePage() {
+               <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-xl z-40 overflow-hidden">
+                 <div className="p-4 border-b border-gray-100 dark:border-neutral-800 flex items-center justify-between bg-gray-50 dark:bg-neutral-800/50">
+                   <div className="flex items-center gap-2">
+-                    <h4 className="font-semibold text-sm text-gray-900 dark:text-white">Notifikasi</h4>
+-                    {unreadNotifCount > 0 && <span className="text-[10px] bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 px-2 py-0.5 rounded-full font-bold">{unreadNotifCount} Baru</span>}
++                    <h4 className="font-medium text-sm text-gray-900 dark:text-white">Notifikasi</h4>
++                    {unreadNotifCount > 0 && <span className="text-[10px] bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 px-2 py-0.5 rounded-lg font-medium">{unreadNotifCount} Baru</span>}
+                   </div>
+                   {unreadNotifCount > 0 && (
+                     <button onClick={markAllNotifsRead} className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
+@@ -735,12 +735,12 @@ export default function HomePage() {
+                 </div>
+                 <div className="max-h-80 overflow-y-auto divide-y divide-gray-100 dark:divide-neutral-800">
+                   {notifications.length === 0
+-                    ? <p className="p-4 text-xs text-gray-400 dark:text-gray-500 text-center">Tidak ada notifikasi.</p>
++                    ? <p className="p-4 text-xs text-gray-500 dark:text-gray-400 text-center">Tidak ada notifikasi.</p>
+                     : notifications.map(n => (
+                       <div key={n.id} className={`p-3.5 hover:bg-gray-50 dark:hover:bg-neutral-800/60 transition-colors ${!n.read ? 'bg-blue-50/30 dark:bg-blue-950/20' : ''}`}>
+                         <div className="flex justify-between items-start mb-1">
+-                          <span className="text-xs font-semibold text-gray-900 dark:text-white">{n.title}</span>
+-                          <span className="text-[10px] text-gray-400 dark:text-gray-500">{n.time}</span>
++                          <span className="text-xs font-medium text-gray-900 dark:text-white">{n.title}</span>
++                          <span className="text-[10px] text-gray-500 dark:text-gray-400">{n.time}</span>
+                         </div>
+                         <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">{n.desc}</p>
+                       </div>
+@@ -753,24 +753,24 @@ export default function HomePage() {
+ 
+           <div className="relative">
+             <button onClick={() => { setIsProfileOpen(!isProfileOpen); setIsNotifOpen(false); }}
+-              className="flex items-center gap-3 p-1.5 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-xl transition-colors cursor-pointer">
+-              <img src="https://i.pravatar.cc/150?img=33" alt="Admin" className="w-8 h-8 rounded-full border border-gray-200 dark:border-neutral-700" />
++              className="flex items-center gap-1 sm:gap-3 p-1.5 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-xl transition-colors cursor-pointer">
++              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-300"><UserIcon size={16} /></span>
+               <div className="text-left hidden sm:block">
+-                <p className="text-xs font-semibold text-gray-800 dark:text-gray-100 leading-none">{adminInfo.name}</p>
++                <p className="text-xs font-medium text-gray-800 dark:text-gray-100 leading-none">{adminInfo.name}</p>
+                 <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">+{adminInfo.whatsapp}</p>
+               </div>
+-              <ChevronDown size={14} className="text-gray-400 dark:text-gray-500" />
++              <ChevronDown size={14} className="text-gray-500 dark:text-gray-400" />
+             </button>
+ 
+             {isProfileOpen && (
+               <div className="absolute right-0 mt-3 w-[min(22rem,calc(100vw-2rem))] bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-xl z-40 p-4 space-y-4 max-h-[80vh] overflow-y-auto">
+                 <div className="pb-3 border-b border-gray-100 dark:border-neutral-800">
+-                  <h4 className="font-semibold text-sm text-gray-900 dark:text-white">Profil Admin</h4>
++                  <h4 className="font-medium text-sm text-gray-900 dark:text-white">Profil Admin</h4>
+                 </div>
+                 <div className="space-y-3">
+                   <div className="flex items-center gap-3">
+                     <div className="p-2 bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 rounded-lg"><Phone size={16} /></div>
+-                    <div><p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase font-bold tracking-wider">WhatsApp Studio</p><p className="text-xs font-mono font-medium text-gray-800 dark:text-gray-200">+{adminInfo.whatsapp}</p></div>
++                    <div><p className="text-[10px] text-gray-500 dark:text-gray-400 font-medium">WhatsApp Studio</p><p className="text-xs font-mono font-medium text-gray-800 dark:text-gray-200">+{adminInfo.whatsapp}</p></div>
+                   </div>
+                   <a href={`https://wa.me/${adminInfo.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors"><MessageSquare size={14} /> Buka WhatsApp</a>
+                   <button type="button" onClick={() => { setActiveTab('contact'); setIsProfileOpen(false); }} className={`w-full rounded-lg px-3 py-2 text-xs font-medium ${BTN_SECONDARY}`}>Kelola Kontak</button>
+@@ -791,11 +791,11 @@ export default function HomePage() {
+ 
+         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+           <div>
+-            <h1 className="text-3xl font-serif text-gray-900 dark:text-white mb-1">{editingId ? 'Edit Data Klien' : 'Form Data Klien'}</h1>
++            <h1 className="text-2xl font-medium text-gray-900 dark:text-white mb-1">{editingId ? 'Edit Data Klien' : 'Form Data Klien'}</h1>
+             <p className="text-gray-500 dark:text-gray-400 text-sm">{editingId ? 'Perbarui data klien dan klik simpan.' : 'Isi formulir di bawah ini untuk membuatkan link galeri pemilihan foto klien.'}</p>
+           </div>
+           {editingId && (
+-            <button onClick={handleResetForm} className={`flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-xl shadow-sm transition-all self-start sm:self-auto border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-800`}>
++            <button onClick={handleResetForm} className={`flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-xl shadow-sm transition-colors self-start sm:self-auto border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-800`}>
+               <Plus size={15} /> Buat Klien Baru
+             </button>
+           )}
+@@ -803,7 +803,7 @@ export default function HomePage() {
+ 
+         <form onSubmit={handleSave} className="space-y-6">
+           <div className={`${CARD} p-6 rounded-2xl`}>
+-            <h2 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-6"><UserIcon size={18} className="text-gray-400 dark:text-gray-500" /> Informasi Klien</h2>
++            <h2 className="flex items-center gap-2 font-medium text-gray-900 dark:text-white mb-6"><UserIcon size={18} className="text-gray-500 dark:text-gray-400" /> Informasi Klien</h2>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+               <div>
+                 <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">Nama Klien *</label>
+@@ -824,7 +824,7 @@ export default function HomePage() {
+           </div>
+ 
+           <div className={`${CARD} p-6 rounded-2xl`}>
+-            <h2 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-6"><LinkIcon size={18} className="text-gray-400 dark:text-gray-500" /> Pengaturan Galeri</h2>
++            <h2 className="flex items-center gap-2 font-medium text-gray-900 dark:text-white mb-6"><LinkIcon size={18} className="text-gray-500 dark:text-gray-400" /> Pengaturan Galeri</h2>
+             <div className="mb-6">
+               <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">Link Google Drive *</label>
+               <div className="flex gap-2">
+@@ -846,13 +846,13 @@ export default function HomePage() {
+                     className="p-2.5 border border-gray-300 dark:border-neutral-700 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-neutral-800" title="Generate Ulang">🔄</button>
+                 )}
+               </div>
+-              <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Preview: /gallery/{createdSlug}</p>
++              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Preview: /gallery/{createdSlug}</p>
+             </div>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-2">
+               <div>
+                 <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">Maksimum Foto yang Bisa Dipilih</label>
+                 <input type="number" name="maxPhotos" value={formData.maxPhotos} onChange={handleInputChange} placeholder="20" className={INPUT} />
+-                <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Batas jumlah foto pilihan klien.</p>
++                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Batas jumlah foto pilihan klien.</p>
+               </div>
+               <div>
+                 <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">Masa Berlaku Link</label>
+@@ -864,16 +864,16 @@ export default function HomePage() {
+                   aria-label="Masa Berlaku Link"
+                   className={`${INPUT} py-2.5`}
+                 />
+-                <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Tanggal akses galeri ditutup.</p>
++                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Tanggal akses galeri ditutup.</p>
+               </div>
+             </div>
+           </div>
+ 
+           <div className={`${CARD} p-6 rounded-2xl`}>
+-            <h2 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-4"><FileText size={18} className="text-gray-400 dark:text-gray-500" /> Catatan <span className="text-gray-400 dark:text-gray-500 font-normal text-sm">(Opsional)</span></h2>
++            <h2 className="flex items-center gap-2 font-medium text-gray-900 dark:text-white mb-4"><FileText size={18} className="text-gray-500 dark:text-gray-400" /> Catatan <span className="text-gray-500 dark:text-gray-400 font-normal text-sm">(Opsional)</span></h2>
+             <textarea name="notes" value={formData.notes} onChange={handleInputChange} maxLength={500} placeholder="Contoh: Mohon pilih foto terbaik dan hindari foto blur." rows={4}
+               className={`${INPUT} p-3 resize-none text-gray-700 dark:text-gray-200`} />
+-            <div className="text-right text-[11px] text-gray-400 dark:text-gray-500 mt-1">{formData.notes.length}/500</div>
++            <div className="text-right text-[11px] text-gray-500 dark:text-gray-400 mt-1">{formData.notes.length}/500</div>
+           </div>
+ 
+           <div className="flex items-center justify-between pt-2">
+@@ -893,16 +893,16 @@ export default function HomePage() {
+         <section className={`${CARD} rounded-2xl p-6 sm:p-8 space-y-6`}>
+           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-neutral-800 pb-5">
+             <div>
+-              <h2 className="text-xl font-serif text-gray-900 dark:text-white flex items-center gap-2"><ListFilter size={20} className="text-gray-500 dark:text-gray-400" /> Ringkasan Klien & Link Galeri</h2>
+-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Klik <span className="font-semibold text-gray-700 dark:text-gray-200">Edit</span> untuk memperbarui informasi klien.</p>
++              <h2 className="text-xl text-gray-900 dark:text-white flex items-center gap-2"><ListFilter size={20} className="text-gray-500 dark:text-gray-400" /> Ringkasan Klien & Link Galeri</h2>
++              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Klik <span className="font-medium text-gray-700 dark:text-gray-200">Edit</span> untuk memperbarui informasi klien.</p>
+             </div>
+             <button onClick={fetchClients} className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-colors self-start sm:self-auto ${BTN_SECONDARY}`}>Refresh Daftar</button>
+           </div>
+ 
+           {fetchingClients ? (
+-            <div className="text-center py-12 text-sm text-gray-400 dark:text-gray-500">Memuat data klien...</div>
++            <div className="text-center py-12 text-sm text-gray-500 dark:text-gray-400">Memuat data klien...</div>
+           ) : clientsList.length === 0 ? (
+-            <div className="text-center py-12 text-sm text-gray-400 dark:text-gray-500">Belum ada data klien.</div>
++            <div className="text-center py-12 text-sm text-gray-500 dark:text-gray-400">Belum ada data klien.</div>
+           ) : (
+             <div className="overflow-x-auto">
+               <table className="w-full text-left border-collapse min-w-[700px]">
+@@ -948,7 +948,7 @@ export default function HomePage() {
+         <section className={`${CARD} rounded-2xl p-6 sm:p-8 space-y-6`}>
+           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-neutral-800 pb-5">
+             <div>
+-              <h2 className="text-xl font-serif text-gray-900 dark:text-white flex items-center gap-2">
++              <h2 className="text-xl text-gray-900 dark:text-white flex items-center gap-2">
+                 <Image size={20} className="text-gray-500 dark:text-gray-400" /> Pilihan Foto Klien
+               </h2>
+               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+@@ -961,9 +961,9 @@ export default function HomePage() {
+           </div>
+ 
+                     {fetchingSelections ? (
+-            <div className="text-center py-12 text-sm text-gray-400 dark:text-gray-500">Memuat pilihan foto...</div>
++            <div className="text-center py-12 text-sm text-gray-500 dark:text-gray-400">Memuat pilihan foto...</div>
+           ) : selections.length === 0 ? (
+-            <div className="text-center py-12 text-sm text-gray-400 dark:text-gray-500">
++            <div className="text-center py-12 text-sm text-gray-500 dark:text-gray-400">
+               Belum ada klien yang mengirimkan pilihan foto.
+             </div>
+           ) : (
+@@ -985,24 +985,24 @@ export default function HomePage() {
+                       <tr className="hover:bg-gray-50/80 dark:hover:bg-neutral-800/50 transition-colors">
+                         <td className="py-3.5 px-4 font-medium text-gray-900 dark:text-white">
+                           <div>{sel.galleries?.client_name ?? sel.slug}</div>
+-                          <div className="text-[11px] font-mono text-gray-400 dark:text-gray-500">/gallery/{sel.slug}</div>
++                          <div className="text-[11px] font-mono text-gray-500 dark:text-gray-400">/gallery/{sel.slug}</div>
+                         </td>
+ 
+                         <td className="py-3.5 px-4">
+-                          <span className="font-semibold text-gray-900 dark:text-white">{sel.selected_photos.length}</span>
++                          <span className="font-medium text-gray-900 dark:text-white">{sel.selected_photos.length}</span>
+                           {sel.galleries?.max_photos && (
+-                            <span className="text-gray-400 dark:text-gray-500"> / {sel.galleries.max_photos}</span>
++                            <span className="text-gray-500 dark:text-gray-400"> / {sel.galleries.max_photos}</span>
+                           )}
+-                          <span className="text-gray-400 dark:text-gray-500 text-xs ml-1">foto</span>
++                          <span className="text-gray-500 dark:text-gray-400 text-xs ml-1">foto</span>
+                         </td>
+ 
+                         <td className="py-3.5 px-4">
+                           {sel.is_locked ? (
+-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-900 rounded-full text-[11px] font-semibold">
++                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-900 rounded-full text-[11px] font-medium">
+                               <Lock size={10} /> Terkunci
+                             </span>
+                           ) : (
+-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 dark:bg-neutral-800 text-gray-500 dark:text-gray-400 rounded-full text-[11px] font-semibold">
++                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 dark:bg-neutral-800 text-gray-500 dark:text-gray-400 rounded-full text-[11px] font-medium">
+                               Belum Dikunci
+                             </span>
+                           )}
+@@ -1011,15 +1011,15 @@ export default function HomePage() {
+                         <td className="py-3.5 px-4">
+                           {sel.sent_via_wa ? (
+                             <div>
+-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900 rounded-full text-[11px] font-semibold">
++                              <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900 rounded-full text-[11px] font-medium">
+                                 <Send size={10} /> Sudah Dikirim
+                               </span>
+                               {sel.sent_at && (
+-                                <div className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 ml-1">{formatTimeAgo(sel.sent_at)}</div>
++                                <div className="text-[10px] text-gray-500 dark:text-gray-400 mt-1 ml-1">{formatTimeAgo(sel.sent_at)}</div>
+                               )}
+                             </div>
+                           ) : (
+-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 dark:bg-neutral-800 text-gray-400 dark:text-gray-500 rounded-full text-[11px]">
++                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 dark:bg-neutral-800 text-gray-500 dark:text-gray-400 rounded-full text-[11px]">
+                               Belum Dikirim
+                             </span>
+                           )}
+@@ -1047,7 +1047,7 @@ export default function HomePage() {
+                               title="Salin teks pilihan"
+                             >
+                               {copiedSelId === sel.id
+-                                ? <><Check size={12} className="text-emerald-600 dark:text-emerald-400" /> Tersalin!</>
++                                ? <><Check size={12} className="text-emerald-600 dark:text-emerald-400" /> Tersalin</>
+                                 : <><Copy size={12} /> Salin</>
+                               }
+                             </button>
+@@ -1059,7 +1059,7 @@ export default function HomePage() {
+                         <tr>
+                           <td colSpan={6} className="px-4 pb-5 pt-1 bg-gray-50/60 dark:bg-neutral-950/60">
+                             {sel.selected_photos.length === 0 ? (
+-                              <p className="text-xs text-gray-400 dark:text-gray-500 py-3">Belum ada foto dipilih.</p>
++                              <p className="text-xs text-gray-500 dark:text-gray-400 py-3">Belum ada foto dipilih.</p>
+                             ) : (
+                               <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2 mt-2">
+                                 {sel.selected_photos.map((photo, idx) => (
+@@ -1068,7 +1068,7 @@ export default function HomePage() {
+                                       src={photo.url}
+                                       alt={photo.name}
+                                       loading="lazy"
+-                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
++                                      className="w-full h-full object-cover transition-transform duration-200"
+                                     />
+                                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-end">
+                                       <p className="text-white text-[9px] font-medium px-1.5 py-1 w-full truncate opacity-0 group-hover:opacity-100 transition-opacity">
+@@ -1096,12 +1096,12 @@ export default function HomePage() {
+         {activeTab === 'contact' && (
+           <section className={`${CARD} rounded-2xl p-6 sm:p-8 space-y-6`}>
+             <div>
+-              <h1 className="text-3xl font-serif text-gray-900 dark:text-white">Edit Contact</h1>
++              <h1 className="text-2xl font-medium text-gray-900 dark:text-white">Edit Contact</h1>
+               <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Kelola nomor WhatsApp admin dan tautan social media yang tampil di bagian Contact website.</p>
+             </div>
+             <div className="max-w-2xl space-y-5">
+               <div className="rounded-xl border border-gray-200 p-4 dark:border-neutral-800">
+-                <h2 className="mb-3 font-semibold text-gray-900 dark:text-white">WhatsApp Admin</h2>
++                <h2 className="mb-3 font-medium text-gray-900 dark:text-white">WhatsApp Admin</h2>
+                 <label className="block text-sm text-gray-700 dark:text-gray-300">Nomor WhatsApp (kode negara, tanpa tanda +)
+                   <input type="tel" value={adminInfo.whatsapp} onChange={e => setAdminInfo(prev => ({ ...prev, whatsapp: e.target.value }))} placeholder="6281234567890" className={`${INPUT} mt-2`} />
+                 </label>
+@@ -1109,7 +1109,7 @@ export default function HomePage() {
+               </div>
+               <div className="rounded-xl border border-gray-200 p-4 dark:border-neutral-800 space-y-3">
+                 <div className="flex items-center justify-between gap-3">
+-                  <div><h2 className="font-semibold text-gray-900 dark:text-white">Social Media</h2><p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Isi nama akun yang akan ditampilkan dan URL profil. Ikon akan dikenali otomatis dari URL.</p></div>
++                  <div><h2 className="font-medium text-gray-900 dark:text-white">Social Media</h2><p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Isi nama akun yang akan ditampilkan dan URL profil. Ikon akan dikenali otomatis dari URL.</p></div>
+                   <button type="button" onClick={() => setSocialLinks(prev => [...prev, { platform: '', url: '' }])} className={`rounded-lg px-3 py-2 text-xs ${BTN_SECONDARY}`}><Plus size={13} className="mr-1 inline" />Tambah</button>
+                 </div>
+                 {socialLinks.map((item, index) => (
+@@ -1119,11 +1119,11 @@ export default function HomePage() {
+                     <button type="button" onClick={() => setSocialLinks(prev => prev.filter((_, i) => i !== index))} className="rounded-lg px-3 py-2 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30">Hapus</button>
+                   </div>
+                 ))}
+-                {socialLinks.length === 0 && <p className="rounded-lg border border-dashed border-gray-300 p-4 text-center text-sm text-gray-400 dark:border-neutral-700">Belum ada akun social media. Klik Tambah untuk menambahkan.</p>}
++                {socialLinks.length === 0 && <p className="rounded-lg border border-dashed border-gray-300 p-4 text-center text-sm text-gray-500 dark:border-neutral-700">Belum ada akun social media. Klik Tambah untuk menambahkan.</p>}
+               </div>
+               <div className="flex flex-wrap items-center gap-3">
+-                <button type="button" onClick={handleSaveAdminProfile} className="rounded-xl bg-gray-900 px-6 py-3 text-sm font-semibold text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900">Simpan Contact</button>
+-                <a href={`https://wa.me/${adminInfo.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className={`rounded-xl px-5 py-3 text-sm ${BTN_SECONDARY}`}>Tes WhatsApp ↗</a>
++                <button type="button" onClick={handleSaveAdminProfile} className="rounded-xl bg-gray-900 px-6 py-3 text-sm font-medium text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900">Simpan Contact</button>
++                <a href={`https://wa.me/${adminInfo.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className={`rounded-xl px-5 py-3 text-sm ${BTN_SECONDARY}`}>Tes WhatsApp</a>
+               </div>
+             </div>
+           </section>
+@@ -1133,10 +1133,10 @@ export default function HomePage() {
+           <section className={`${CARD} rounded-2xl p-6 sm:p-8 space-y-6`}>
+             <div className="flex flex-wrap items-start justify-between gap-4">
+               <div>
+-                <h1 className="text-3xl font-serif text-gray-900 dark:text-white">Pricelist dari Google Sheets</h1>
++                <h1 className="text-2xl font-medium text-gray-900 dark:text-white">Pricelist dari Google Sheets</h1>
+                 <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Dashboard hanya menampilkan data. Untuk mengubah paket, harga, atau add-ons, edit spreadsheet sumber.</p>
+               </div>
+-              <Link href="/pricelist" target="_blank" className={`${BTN_SECONDARY} rounded-lg px-4 py-2 text-sm`}>Preview halaman ↗</Link>
++              <Link href="/pricelist" target="_blank" className={`${BTN_SECONDARY} rounded-lg px-4 py-2 text-sm`}>Preview halaman</Link>
+             </div>
+             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
+               Sumber data aktif: Google Sheets · Mode baca-saja
+@@ -1144,21 +1144,21 @@ export default function HomePage() {
+             {(pricelist.services || []).map((service, index) => (
+               <article key={service.id} className="space-y-4 rounded-xl border border-gray-200 p-4 dark:border-neutral-800">
+                 <div>
+-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">SERVICE {index + 1}</p>
+-                  <h2 className="mt-1 text-xl font-semibold text-gray-900 dark:text-white">{service.title}</h2>
++                  <p className="text-xs font-medium text-gray-500">Service {index + 1}</p>
++                  <h2 className="mt-1 text-xl font-medium text-gray-900 dark:text-white">{service.title}</h2>
+                   {service.description && <p className="mt-1 text-sm text-gray-500">{service.description}</p>}
+                 </div>
+                 <HeaderImagePreview key={service.headerImageUrl} url={service.headerImageUrl} title={service.title} />
+                 {([['photoPackages', 'Photo Packages'], ['videoPackages', 'Video Packages']] as const).map(([field, heading]) => (
+                   <div key={field}>
+-                    <h3 className="mb-2 font-semibold text-gray-800 dark:text-gray-200">{heading}</h3>
++                    <h3 className="mb-2 font-medium text-gray-800 dark:text-gray-200">{heading}</h3>
+                     {(service[field] || []).length ? (
+                       <div className="grid gap-3 sm:grid-cols-2">
+                         {service[field].map((item, itemIndex) => (
+                           <div key={itemIndex} className="rounded-lg bg-gray-50 p-3 dark:bg-neutral-950">
+                             <div className="flex flex-wrap items-baseline justify-between gap-2">
+                               <span className="font-medium">{item.name}</span>
+-                              <span className="font-semibold">{item.price}</span>
++                              <span className="font-medium">{item.price}</span>
+                             </div>
+                             {[item.detail, item.duration, item.locations, item.photos, item.extras].filter(Boolean).map((value, valueIndex) => (
+                               <p key={valueIndex} className="mt-1 text-xs text-gray-500 dark:text-gray-400">{value}</p>
+@@ -1166,20 +1166,20 @@ export default function HomePage() {
+                           </div>
+                         ))}
+                       </div>
+-                    ) : <p className="text-sm text-gray-400">Belum ada data.</p>}
++                    ) : <p className="text-sm text-gray-500">Belum ada data.</p>}
+                   </div>
+                 ))}
+                 <div>
+-                  <h3 className="mb-2 font-semibold text-gray-800 dark:text-gray-200">Add-ons</h3>
++                  <h3 className="mb-2 font-medium text-gray-800 dark:text-gray-200">Add-ons</h3>
+                   {(service.addons || []).length ? (
+                     <div className="grid gap-2 sm:grid-cols-2">
+                       {service.addons.map((item, itemIndex) => (
+                         <div key={itemIndex} className="flex justify-between gap-3 rounded-lg bg-gray-50 p-3 text-sm dark:bg-neutral-950">
+-                          <span>{item.name}</span><span className="font-semibold">{item.price}</span>
++                          <span>{item.name}</span><span className="font-medium">{item.price}</span>
+                         </div>
+                       ))}
+                     </div>
+-                  ) : <p className="text-sm text-gray-400">Belum ada data add-ons dari spreadsheet.</p>}
++                  ) : <p className="text-sm text-gray-500">Belum ada data add-ons dari spreadsheet.</p>}
+                 </div>
+               </article>
+             ))}
+@@ -1192,14 +1192,14 @@ export default function HomePage() {
+           <section className={`${CARD} rounded-2xl p-6 sm:p-8 space-y-8`}>
+             <div className="flex flex-wrap items-start justify-between gap-4">
+               <div>
+-                <h1 className="text-3xl font-serif text-gray-900 dark:text-white mb-2">Edit Portofolio</h1>
++                <h1 className="text-2xl font-medium text-gray-900 dark:text-white mb-2">Edit Portofolio</h1>
+                 <p className="text-sm text-gray-500 dark:text-gray-400">Buat satu kategori untuk setiap jenis layanan. Setiap kategori memiliki judul, folder Google Drive, dan halaman galeri publik sendiri.</p>
+               </div>
+-              <Link href="/pricelist" target="_blank" className={`rounded-lg px-4 py-2 text-sm ${BTN_SECONDARY}`}>Lihat Pricelist ↗</Link>
++              <Link href="/pricelist" target="_blank" className={`rounded-lg px-4 py-2 text-sm ${BTN_SECONDARY}`}>Lihat Pricelist</Link>
+             </div>
+ 
+             <form onSubmit={savePortfolioCategory} className="space-y-4 rounded-xl border border-gray-200 dark:border-neutral-800 p-4 sm:p-5">
+-              <h2 className="font-semibold text-gray-900 dark:text-white">{editingPortfolioSlug ? 'Edit Kategori Portofolio' : 'Tambah Kategori Portofolio'}</h2>
++              <h2 className="font-medium text-gray-900 dark:text-white">{editingPortfolioSlug ? 'Edit Kategori Portofolio' : 'Tambah Kategori Portofolio'}</h2>
+               <div>
+                 <label className="mb-2 block text-sm text-gray-700 dark:text-gray-300">Nama / Judul Portofolio</label>
+                 <input value={portfolioTitle} onChange={e => setPortfolioTitle(e.target.value)} placeholder="Contoh: Graduation Sessions" className={INPUT} required />
+@@ -1209,8 +1209,8 @@ export default function HomePage() {
+                 <input value={portfolioFolderUrl} onChange={e => setPortfolioFolderUrl(e.target.value)} placeholder="https://drive.google.com/drive/folders/..." className={INPUT} required />
+               </div>
+               <div className="flex flex-wrap gap-2">
+-                <button type="button" onClick={fetchPortfolioPhotos} disabled={portfolioLoading || !portfolioFolderUrl.trim()} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${BTN_SECONDARY} disabled:opacity-50`}>{portfolioLoading ? 'Memuat foto...' : 'Preview Folder'}</button>
+-                <button type="submit" disabled={portfolioSaving} className="rounded-xl bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-gray-700 disabled:opacity-50 dark:bg-white dark:text-gray-900">{portfolioSaving ? 'Menyimpan...' : editingPortfolioSlug ? 'Simpan Perubahan' : 'Tambah Portofolio'}</button>
++                <button type="button" onClick={fetchPortfolioPhotos} disabled={portfolioLoading || !portfolioFolderUrl.trim()} className={`rounded-xl px-4 py-2.5 text-sm font-medium ${BTN_SECONDARY} disabled:opacity-50`}>{portfolioLoading ? 'Memuat foto...' : 'Preview Folder'}</button>
++                <button type="submit" disabled={portfolioSaving} className="rounded-xl bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50 dark:bg-white dark:text-gray-900">{portfolioSaving ? 'Menyimpan...' : editingPortfolioSlug ? 'Simpan Perubahan' : 'Tambah Portofolio'}</button>
+                 {editingPortfolioSlug && <button type="button" onClick={() => { setEditingPortfolioSlug(null); setPortfolioTitle(''); setPortfolioFolderUrl(''); setPortfolioPhotos([]); setPortfolioMessage(''); }} className={`rounded-xl px-4 py-2.5 text-sm ${BTN_SECONDARY}`}>Batal Edit</button>}
+               </div>
+               {portfolioMessage && <p className="text-sm text-gray-600 dark:text-gray-300">{portfolioMessage}</p>}
+@@ -1225,12 +1225,12 @@ export default function HomePage() {
+             </form>
+ 
+             <div className="space-y-4">
+-              <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold text-gray-900 dark:text-white">Daftar Kategori</h2><span className="text-xs text-gray-500 dark:text-gray-400">Urutan pertama tampil sebagai unggulan</span></div>
++              <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-medium text-gray-900 dark:text-white">Daftar Kategori</h2><span className="text-xs text-gray-500 dark:text-gray-400">Urutan pertama tampil sebagai unggulan</span></div>
+               {portfolioCategories.length === 0 ? (
+                 <p className="rounded-xl border border-dashed border-gray-300 dark:border-neutral-700 p-6 text-center text-sm text-gray-500 dark:text-gray-400">Belum ada kategori. Tambahkan kategori pertama melalui formulir di atas.</p>
+               ) : portfolioCategories.map((category, index) => (
+                 <div key={category.slug} className="flex flex-col gap-3 rounded-xl border border-gray-200 dark:border-neutral-800 p-4 sm:flex-row sm:items-center sm:justify-between">
+-                  <div className="min-w-0"><p className="font-medium text-gray-900 dark:text-white">{index === 0 ? '★ ' : ''}{category.title}</p><p className="mt-1 truncate text-xs text-gray-500 dark:text-gray-400">/portfolio/{category.slug}</p></div>
++                  <div className="min-w-0"><p className="font-medium text-gray-900 dark:text-white">{index === 0 && <Star size={14} className="mr-1 inline fill-current text-amber-700" />}{category.title}</p><p className="mt-1 truncate text-xs text-gray-500 dark:text-gray-400">/portfolio/{category.slug}</p></div>
+                   <div className="flex flex-wrap gap-2">
+                     <button type="button" onClick={() => movePortfolioCategory(index, -1)} disabled={index === 0 || portfolioSaving} className={`rounded-lg px-3 py-2 text-xs ${BTN_SECONDARY} disabled:opacity-40`}>Naik</button>
+                     <button type="button" onClick={() => movePortfolioCategory(index, 1)} disabled={index === portfolioCategories.length - 1 || portfolioSaving} className={`rounded-lg px-3 py-2 text-xs ${BTN_SECONDARY} disabled:opacity-40`}>Turun</button>
+diff --git a/app/booking/page.tsx b/app/booking/page.tsx
+index 21c75f8..199ae8a 100644
+--- a/app/booking/page.tsx
++++ b/app/booking/page.tsx
+@@ -125,10 +125,7 @@ export default function BookingPage() {
+   }
+ 
+   return (
+-    <main className="relative isolate min-h-screen bg-[#faf9f6] text-[#1c1c1c] dark:bg-[#11110f] dark:text-stone-100">
+-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_75%_at_50%_15%,rgba(255,255,255,0.95)_0%,rgba(255,255,255,0.55)_38%,rgba(255,255,255,0)_78%)] dark:bg-[radial-gradient(ellipse_90%_75%_at_50%_15%,rgba(255,220,170,0.12)_0%,rgba(255,220,170,0.05)_42%,rgba(255,220,170,0)_80%)]" />
+-      </div>
++    <main className="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+       <AppHeader
+         navigation={
+           <>
+@@ -141,24 +138,23 @@ export default function BookingPage() {
+           </>
+         }
+         actions={
+-          <Link href="/admin" className="rounded-full bg-black px-4 py-2 text-sm text-white transition hover:bg-neutral-700 dark:bg-stone-100 dark:text-neutral-900">
++          <Link href="/admin" className="rounded-lg px-3 py-2 text-sm text-stone-600 transition-colors hover:bg-stone-900/5 dark:text-stone-300 dark:hover:bg-white/10">
+             Dashboard
+           </Link>
+         }
+       />
+       <section className="mx-auto max-w-6xl px-5 py-12 md:py-20">
+         <div className="mb-10 max-w-2xl">
+-          <p className="text-xs uppercase tracking-[.28em] text-amber-800 dark:text-amber-400">Photo Session Reservation</p>
+-          <h1 className="mt-4 font-serif text-4xl md:text-6xl">Book your moment.</h1>
++          <h1 className="text-4xl font-medium tracking-tight md:text-6xl">Book your moment</h1>
+           <p className="mt-4 text-sm leading-7 text-neutral-500">Isi detail sesi. Booking akan masuk sebagai permintaan dan menunggu konfirmasi admin.</p>
+         </div>
+         <form onSubmit={submit} className="grid gap-8 lg:grid-cols-[1fr_340px]">
+           <div className="space-y-7">
+-            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-[#1b1b18]">
+-              <h2 className="font-serif text-2xl">01 · Your details</h2>
++            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-stone-900">
++              <h2 className=" text-2xl"><span className="mr-3 font-mono text-sm tabular-nums text-stone-500">01</span>Your details</h2>
+               <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                 <label className="text-sm">Nama lengkap<input className={field} value={name} onChange={(e) => setName(e.target.value)} required minLength={2} placeholder="Nama kamu" /></label>
+-                <label className="text-sm">WhatsApp <span className="text-neutral-400">(kode negara)</span>
++                <label className="text-sm">WhatsApp <span className="text-neutral-500">(kode negara)</span>
+                   <div className="mt-2 grid grid-cols-[80px_minmax(0,1fr)] gap-2">
+                     <div className="relative">
+                       <button
+@@ -183,7 +179,7 @@ export default function BookingPage() {
+                         <span>{countryCode}</span>
+                       </button>
+                       {countryDropdownOpen && (
+-                        <div role="listbox" aria-label="Daftar kode negara" className="absolute left-0 top-full z-30 mt-2 max-h-64 w-64 overflow-y-auto rounded-xl border border-black/10 bg-white p-1 shadow-xl dark:border-white/10 dark:bg-[#1b1b18]">
++                        <div role="listbox" aria-label="Daftar kode negara" className="absolute left-0 top-full z-30 mt-2 max-h-64 w-64 overflow-y-auto rounded-xl border border-black/10 bg-white p-1 shadow-xl dark:border-white/10 dark:bg-stone-900">
+                           {countryOptions.map((country) => (
+                             <button
+                               key={country.name}
+@@ -228,15 +224,15 @@ export default function BookingPage() {
+                       aria-describedby="whatsapp-hint"
+                     />
+                   </div>
+-                  <span id="whatsapp-hint" className="mt-1 block text-xs text-neutral-400">Pilih negara, lalu masukkan nomor lokal tanpa kode negara atau angka 0 di depan.</span>
++                  <span id="whatsapp-hint" className="mt-1 block text-xs text-neutral-500">Pilih negara, lalu masukkan nomor lokal tanpa kode negara atau angka 0 di depan.</span>
+                 </label>
+                 <label className="text-sm">Tanggal<input className={field} type="date" value={date} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} required /></label>
+                 <label className="text-sm">Jam mulai<input className={field} type="time" value={time} onChange={(e) => setTime(e.target.value)} required /></label>
+               </div>
+               <div className="mt-4">
+                 <div className="flex flex-wrap items-center justify-between gap-3">
+-                  <label className="text-sm font-medium">Lokasi sesi <span className="font-normal text-neutral-400">(maksimal 5 lokasi)</span></label>
+-                  <button type="button" onClick={() => setLocations((items) => items.length < 5 ? [...items, ''] : items)} disabled={locations.length >= 5} className="rounded-full border border-black/10 px-3 py-2 text-xs font-medium transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5">+ Tambah lokasi</button>
++                  <label className="text-sm font-medium">Lokasi sesi <span className="font-normal text-neutral-500">(maksimal 5 lokasi)</span></label>
++                  <button type="button" onClick={() => setLocations((items) => items.length < 5 ? [...items, ''] : items)} disabled={locations.length >= 5} className="rounded-lg border border-black/10 px-3 py-2 text-xs font-medium transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5">+ Tambah lokasi</button>
+                 </div>
+                 <div className="mt-3 space-y-2">
+                   {locations.map((location, index) => (
+@@ -246,19 +242,19 @@ export default function BookingPage() {
+                     </div>
+                   ))}
+                 </div>
+-                <p className="mt-1 text-xs text-neutral-400">Tambahkan lokasi yang ingin dikunjungi. Maksimal 5 lokasi.</p>
++                <p className="mt-1 text-xs text-neutral-500">Tambahkan lokasi yang ingin dikunjungi. Maksimal 5 lokasi.</p>
+               </div>
+               <div className="mt-5">
+                 <div className="flex flex-wrap items-center justify-between gap-3">
+                   <div>
+-                    <p className="text-sm font-medium">Link referensi moodboard / photo <span className="font-normal text-neutral-400">(opsional)</span></p>
+-                    <p className="mt-1 text-xs text-neutral-400">Tambahkan link Pinterest, Google Drive, Instagram, atau referensi visual lainnya.</p>
++                    <p className="text-sm font-medium">Link referensi moodboard / photo <span className="font-normal text-neutral-500">(opsional)</span></p>
++                    <p className="mt-1 text-xs text-neutral-500">Tambahkan link Pinterest, Google Drive, Instagram, atau referensi visual lainnya.</p>
+                   </div>
+                   <button
+                     type="button"
+                     onClick={() => setMoodboardLinks((links) => links.length < 8 ? [...links, ''] : links)}
+                     disabled={moodboardLinks.length >= 8}
+-                    className="rounded-full border border-black/10 px-3 py-2 text-xs font-medium transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
++                    className="rounded-lg border border-black/10 px-3 py-2 text-xs font-medium transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
+                   >
+                     + Tambah link
+                   </button>
+@@ -287,18 +283,18 @@ export default function BookingPage() {
+                     </div>
+                   ))}
+                 </div>
+-                <p className="mt-2 text-xs text-neutral-400">Maksimal 8 link. Kosongkan jika belum ada referensi.</p>
++                <p className="mt-2 text-xs text-neutral-500">Maksimal 8 link. Kosongkan jika belum ada referensi.</p>
+               </div>
+             </section>
+ 
+-            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-[#1b1b18]">
+-              <h2 className="font-serif text-2xl">02 · Choose your package</h2>
++            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-stone-900">
++              <h2 className=" text-2xl"><span className="mr-3 font-mono text-sm tabular-nums text-stone-500">02</span>Choose your package</h2>
+               <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                 {packages.map((p) => (
+                   <button type="button" key={p.id} onClick={() => { setPkg(p.id); setParticipants(p.id === 'extended' ? 11 : 1); }} className={'rounded-xl border p-4 text-left transition ' + (pkg === p.id ? 'border-amber-700 bg-amber-50 dark:bg-amber-950/20' : 'border-black/10 dark:border-white/10')}>
+                     <span className="block font-medium">{p.name}</span>
+                     <span className="mt-1 block text-xs text-neutral-500">{p.desc}</span>
+-                    <span className="mt-3 block font-serif text-xl">{p.id === 'extended' ? money(p.price) + ' / orang' : money(p.price)}</span>
++                    <span className="mt-3 block text-xl">{p.id === 'extended' ? money(p.price) + ' / orang' : money(p.price)}</span>
+                   </button>
+                 ))}
+               </div>
+@@ -309,8 +305,8 @@ export default function BookingPage() {
+               )}
+             </section>
+ 
+-            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-[#1b1b18]">
+-              <h2 className="font-serif text-2xl">03 · Add-ons</h2>
++            <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-stone-900">
++              <h2 className=" text-2xl"><span className="mr-3 font-mono text-sm tabular-nums text-stone-500">03</span>Add-ons</h2>
+               <div className="mt-4 space-y-3">
+                 {addons.map((a) => {
+                   const isRepeatable = a.id === 'extra_hour' || a.id === 'extra_photos';
+@@ -318,7 +314,7 @@ export default function BookingPage() {
+                   return (
+                     <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 p-4 text-sm dark:border-white/10">
+                       <div className="min-w-0"><p className="font-medium">{a.name}</p><p className="mt-1 text-xs text-neutral-500">{money(a.price)}{isRepeatable ? ' / unit' : ''}{a.id === 'extra_location' && extraLocationCount > 0 ? ' · otomatis dari jumlah lokasi' : ''}</p></div>
+-                      {isRepeatable ? <div className="flex items-center gap-3"><button type="button" aria-label={`Kurangi ${a.name}`} disabled={quantity <= 0} onClick={() => setAddonQuantities((q) => ({ ...q, [a.id]: Math.max(0, (q[a.id] || 0) - 1) }))} className="h-9 w-9 rounded-full border border-black/10 text-lg disabled:opacity-30 dark:border-white/10">−</button><span className="w-6 text-center font-semibold tabular-nums">{quantity}</span><button type="button" aria-label={`Tambah ${a.name}`} disabled={quantity >= 20} onClick={() => setAddonQuantities((q) => ({ ...q, [a.id]: Math.min(20, (q[a.id] || 0) + 1) }))} className="h-9 w-9 rounded-full border border-black/10 text-lg dark:border-white/10">+</button></div>
++                      {isRepeatable ? <div className="flex items-center gap-3"><button type="button" aria-label={`Kurangi ${a.name}`} disabled={quantity <= 0} onClick={() => setAddonQuantities((q) => ({ ...q, [a.id]: Math.max(0, (q[a.id] || 0) - 1) }))} className="h-9 w-9 rounded-full border border-black/10 text-lg disabled:opacity-30 dark:border-white/10">−</button><span className="w-6 text-center font-medium tabular-nums">{quantity}</span><button type="button" aria-label={`Tambah ${a.name}`} disabled={quantity >= 20} onClick={() => setAddonQuantities((q) => ({ ...q, [a.id]: Math.min(20, (q[a.id] || 0) + 1) }))} className="h-9 w-9 rounded-full border border-black/10 text-lg dark:border-white/10">+</button></div>
+                       : a.id === 'extra_location' ? <span className="font-medium">{quantity > 0 ? `× ${quantity} · ${money(a.price * quantity)}` : '—'}</span>
+                       : <label className="flex items-center gap-2"><input type="checkbox" checked={selected.includes(a.id)} onChange={(e) => setSelected((s) => e.target.checked ? [...s, a.id] : s.filter((k) => k !== a.id))} /><span className="font-medium">+{money(a.price)}</span></label>}
+                     </div>
+@@ -331,21 +327,21 @@ export default function BookingPage() {
+             </section>
+           </div>
+ 
+-          <aside className="h-fit rounded-2xl border border-black/10 bg-[#f1efe9] p-6 dark:border-white/10 dark:bg-[#24231f] lg:sticky lg:top-28">
+-            <p className="text-xs uppercase tracking-[.2em] text-neutral-500">Booking summary</p>
+-            <h2 className="mt-2 font-serif text-2xl">{chosen.name}</h2>
++          <aside className="h-fit rounded-2xl border border-black/10 bg-stone-100 p-6 dark:border-white/10 dark:bg-stone-900 lg:sticky lg:top-28">
++            <p className="text-xs text-neutral-500">Booking summary</p>
++            <h2 className="mt-2 text-2xl">{chosen.name}</h2>
+             <div className="mt-5 space-y-3 border-t border-black/10 pt-4 text-sm dark:border-white/10">
+               <div className="flex justify-between gap-3"><span>Package</span><span>{money(base)}</span></div>
+               {addons.filter((a) => addonQuantity(a.id) > 0 || (a.id === 'extra_location' && extraLocationCount > 0)).map((a) => { const qty = a.id === 'extra_location' ? extraLocationCount : addonQuantity(a.id); return <div className="flex justify-between gap-3" key={a.id}><span>{a.name}{qty > 1 ? ` × ${qty}` : ''}</span><span>{money(a.price * qty)}</span></div>; })}
+             </div>
+-            <div className="mt-5 flex justify-between border-t border-black/10 pt-4 dark:border-white/10"><span className="font-medium">Total estimate</span><strong className="font-serif text-2xl">{money(total)}</strong></div>
++            <div className="mt-5 flex justify-between border-t border-black/10 pt-4 dark:border-white/10"><span className="font-medium">Total estimate</span><strong className=" text-2xl">{money(total)}</strong></div>
+             <p className="mt-3 text-xs leading-5 text-neutral-500">Harga final dan ketersediaan jadwal dikonfirmasi admin. Extended Group dihitung per peserta.</p>
+             {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+-            <button disabled={loading} className="mt-6 w-full rounded-full bg-black px-5 py-4 text-sm font-medium text-white transition hover:bg-neutral-700 disabled:opacity-50 dark:bg-stone-100 dark:text-neutral-900">{loading ? 'Mengirim…' : 'Send booking via WhatsApp ↗'}</button>
++            <button disabled={loading} className="mt-6 w-full rounded-lg bg-amber-700 px-5 py-4 text-sm font-medium text-white transition hover:bg-amber-800 disabled:opacity-50">{loading ? 'Mengirim…' : 'Send booking via WhatsApp'}</button>
+             <p className="mt-3 text-center text-xs text-neutral-500">Dengan mengirim, booking tersimpan sebagai Pending.</p>
+           </aside>
+         </form>
+-        <div className="mt-10 rounded-2xl bg-[#eeeae2] p-6 text-sm leading-6 text-neutral-600 dark:bg-[#24231f] dark:text-neutral-300">
++        <div className="mt-10 rounded-2xl bg-stone-100 p-6 text-sm leading-6 text-neutral-600 dark:bg-stone-900 dark:text-neutral-300">
+           <strong>Ketentuan sesi:</strong> hadir 10–15 menit lebih awal. Toleransi keterlambatan maksimal 45 menit; keterlambatan dapat mengurangi durasi sesi. Perubahan jam dapat memengaruhi pencahayaan. Hubungi fotografer jika terlambat.
+         </div>
+       </section>
+diff --git a/app/gallery/[slug]/GalleryClient.jsx b/app/gallery/[slug]/GalleryClient.jsx
+index 8641b3c..31be2fa 100644
+--- a/app/gallery/[slug]/GalleryClient.jsx
++++ b/app/gallery/[slug]/GalleryClient.jsx
+@@ -3,7 +3,7 @@
+ 
+ import { useState, useEffect, useCallback, useRef } from "react";
+ import {
+-  Search, HelpCircle, User, Check, Camera, CheckCircle,
++  Search, HelpCircle, Check, Camera, CheckCircle,
+   Send, Maximize2, X, ChevronLeft, ChevronRight,
+   CheckCircle2,
+ } from "lucide-react";
+@@ -152,31 +152,28 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
+     previewPhoto && selectedPhotos.some((p) => p.name === previewPhoto.name);
+ 
+   return (
+-    <div className="min-h-screen bg-[#f7f7f7] dark:bg-[#0f0f0f] font-sans text-gray-800 dark:text-gray-200 pb-28">
++    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 font-sans text-gray-800 dark:text-gray-200 pb-28">
+       <AppHeader
+         actions={
+           <div className="flex items-center gap-3 md:gap-6 text-sm text-gray-600 dark:text-gray-300">
+             {sentViaWa && (
+-              <span className="hidden sm:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 px-2.5 py-1 rounded-full">
++              <span className="hidden sm:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 px-2.5 py-1 rounded-full">
+                 <CheckCircle2 size={12} /> Terkirim ke WA
+               </span>
+             )}
+             <a href={"https://wa.me/" + (galleryData?.admin_whatsapp ?? "")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-gray-900 dark:hover:text-white text-sm">
+               <HelpCircle size={16} /> Bantuan
+             </a>
+-            <button className="hidden sm:block hover:text-gray-900 dark:hover:text-white" aria-label="Profil">
+-              <User size={20} />
+-            </button>
+           </div>
+         }
+       />
+ 
+       <main className="max-w-4xl mx-auto px-6 md:px-8 mt-8">
+         <div className="mb-6">
+-          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 tracking-wider uppercase mb-2">
++          <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
+             {galleryData?.client_name ?? "Galeri Foto"}
+           </p>
+-          <h1 className="text-3xl font-serif text-gray-900 dark:text-white mb-2">Pilih Foto Favoritmu</h1>
++          <h1 className="text-3xl text-gray-900 dark:text-white mb-2">Pilih foto favoritmu</h1>
+           <p className="text-gray-500 dark:text-gray-400 leading-relaxed text-sm">
+             Tandai foto yang ingin kamu pilih, maksimal <strong className="text-gray-700 dark:text-gray-200">{maxPhotos}</strong> foto.
+             Klik ikon perbesar untuk melihat foto lebih detail.
+@@ -194,7 +191,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
+         </div>
+ 
+         <div className="relative w-full mb-6">
+-          <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
++          <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400" />
+           <input
+             type="text"
+             placeholder="Cari nama foto..."
+@@ -205,13 +202,13 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
+         </div>
+ 
+         {filteredPhotos.length === 0 ? (
+-          <p className="text-center text-sm text-gray-400 dark:text-gray-500 py-16">
++          <p className="text-center text-sm text-gray-500 dark:text-gray-400 py-16">
+             {photos.length === 0
+               ? "Belum ada foto di galeri ini."
+               : "Tidak ada foto yang cocok dengan pencarian."}
+           </p>
+         ) : (
+-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
++          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-6">
+             {filteredPhotos.map((photo, index) => {
+               const isSelected = selectedPhotos.some((p) => p.name === photo.name);
+               const isDisabled = !isSelected && isLimitReached;
+@@ -220,42 +217,35 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
+                   key={photo.id}
+                   onClick={() => !isDisabled && toggleSelectPhoto(photo)}
+                   className={
+-                    "relative group aspect-square rounded-xl overflow-hidden " +
++                    "min-w-0 " +
+                     (isDisabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer")
+                   }
+                 >
+-                  <Image
+-                    src={photo.url}
+-                    alt={photo.name}
+-                    fill
+-                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
+-                    quality={75}
+-                    className="object-cover transition duration-300 group-hover:scale-105"
+-/>
+-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 opacity-80" />
+-                  <div className="absolute top-3 left-3">
+-                    <div className={
+-                      "w-5 h-5 rounded flex items-center justify-center border transition-colors " +
+-                      (isSelected
+-                        ? "bg-blue-600 border-blue-600"
+-                        : "bg-transparent border-white/70 group-hover:border-white")
+-                    }>
+-                      {isSelected && <Check size={14} className="text-white" />}
++                  <div className={"relative aspect-square overflow-hidden rounded-md bg-stone-200 dark:bg-stone-800 " + (isSelected ? "ring-2 ring-amber-600 ring-offset-2 ring-offset-stone-50 dark:ring-offset-stone-950" : "")}>
++                    <Image
++                      src={photo.url}
++                      alt={photo.name}
++                      fill
++                      sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
++                      quality={75}
++                      className="object-cover"
++                    />
++                    <div className={"absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-md border " + (isSelected ? "border-amber-700 bg-amber-700" : "border-white bg-black/30")}>
++                      {isSelected && <Check size={16} className="text-white" />}
+                     </div>
++                    <button
++                      type="button"
++                      onClick={(e) => { e.stopPropagation(); setPreviewIndex(index); }}
++                      className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-lg bg-black/50 text-white transition-colors hover:bg-black/70"
++                      aria-label="Perbesar foto"
++                    >
++                      <Maximize2 size={14} />
++                    </button>
+                   </div>
+-                  <button
+-                    type="button"
+-                    onClick={(e) => { e.stopPropagation(); setPreviewIndex(index); }}
+-                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center text-white transition-colors"
+-                    aria-label="Perbesar foto"
+-                  >
+-                    <Maximize2 size={13} />
+-                  </button>
+-                  <div className="absolute bottom-3 left-3">
+-                    <p className="text-white text-xs font-medium tracking-wide">
+-                      {photo.name.replace(/\.[^/.]+$/, "")}
+-                    </p>
+-                  </div>
++                  <p className="mt-2 flex gap-2 font-mono text-xs">
++                    <span className={"tabular-nums " + (isSelected ? "text-amber-700 dark:text-amber-400" : "text-stone-500")}>{String(photos.indexOf(photo) + 1).padStart(2, "0")}</span>
++                    <span className="truncate text-stone-600 dark:text-stone-400">{photo.name.replace(/\.[^/.]+$/, "")}</span>
++                  </p>
+                 </div>
+               );
+             })}
+@@ -269,7 +259,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
+               type="button"
+               onClick={loadMorePhotos}
+               disabled={isLoadingMore}
+-              className="rounded-full border border-gray-300 px-6 py-3 text-sm font-medium transition hover:bg-gray-100 disabled:cursor-wait disabled:opacity-60 dark:border-neutral-700 dark:hover:bg-neutral-800"
++              className="rounded-lg border border-gray-300 px-6 py-3 text-sm font-medium transition hover:bg-gray-100 disabled:cursor-wait disabled:opacity-60 dark:border-neutral-700 dark:hover:bg-neutral-800"
+             >
+               {isLoadingMore ? "Memuat foto..." : "Muat foto lainnya"}
+             </button>
+@@ -277,15 +267,15 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
+         )}
+       </main>
+ 
+-      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-neutral-900 border-t border-gray-200 dark:border-neutral-800 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
++      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-neutral-900 border-t border-gray-200 dark:border-neutral-800 ">
+         <div className="max-w-4xl mx-auto px-6 md:px-8 py-4 flex items-center justify-between gap-4">
+-          <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-300">
++          <div className="flex flex-col gap-1 whitespace-nowrap text-sm text-gray-600 dark:text-gray-300 sm:flex-row sm:items-center sm:gap-4">
+             <div className="flex items-center gap-1.5">
+-              <Camera size={16} className="text-gray-400 dark:text-gray-500" />
++              <Camera size={16} className="text-gray-500 dark:text-gray-400" />
+               {photos.length} foto dimuat
+             </div>
+             <div className="flex items-center gap-1.5">
+-              <CheckCircle size={16} className="text-gray-400 dark:text-gray-500" />
++              <CheckCircle size={16} className="text-gray-500 dark:text-gray-400" />
+               <span className="font-medium text-gray-900 dark:text-white">{selectedPhotos.length}</span> / {maxPhotos} dipilih
+             </div>
+           </div>
+@@ -294,10 +284,10 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
+             <button
+                 onClick={handleSendToWhatsApp}
+                 disabled={saving || selectedPhotos.length === 0}
+-                className="flex items-center justify-center gap-2 px-5 py-3 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
++                className="flex items-center justify-center gap-2 px-5 py-3 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-xl text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+               >
+                 <Send size={16} />
+-                {saving ? "Menyimpan..." : sentViaWa ? "Kirim Ulang" : "Kirim ke WhatsApp"}
++                {saving ? "Menyimpan..." : sentViaWa ? "Kirim ulang" : "Kirim ke WhatsApp"}
+             </button>
+           </div>
+         </div>
+@@ -359,7 +349,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
+                 }
+               >
+                 <Check size={14} />
+-                {isPreviewSelected ? "Terpilih" : "Pilih Foto Ini"}
++                {isPreviewSelected ? "Terpilih" : "Pilih foto ini"}
+               </button>
+             </div>
+           </div>
+diff --git a/app/gallery/[slug]/page.jsx b/app/gallery/[slug]/page.jsx
+index d4b7ef1..02eae93 100644
+--- a/app/gallery/[slug]/page.jsx
++++ b/app/gallery/[slug]/page.jsx
+@@ -36,7 +36,7 @@ export default async function GalleryPage({ params }) {
+     return (
+       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4 text-center">
+         <div className="max-w-md bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Akses Galeri Telah Berakhir</h1>
++          <h1 className="text-2xl font-medium text-gray-900 mb-2">Akses Galeri Telah Berakhir</h1>
+           <p className="text-gray-600 text-sm mb-6">
+             Masa aktif galeri foto untuk <strong>{client.client_name}</strong> telah habis. Silakan hubungi admin untuk memperpanjang masa akses.
+           </p>
+diff --git a/app/globals.css b/app/globals.css
+index 05b6a4b..88906e8 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -3,102 +3,103 @@
+ @custom-variant dark (&:where(.dark, .dark *));
+ 
+ :root {
+-  --background: #ffffff;
+-  --foreground: #171717;
++  --background: #faf9f6;
++  --foreground: #1c1b19;
+ }
+ 
+ .dark {
+-  --background: #0a0a0a;
+-  --foreground: #ededed;
++  --background: #11110f;
++  --foreground: #ededea;
+   color-scheme: dark; /* scrollbar & input ikut gelap */
+ }
+ 
+-@theme inline {
+-  --color-background: var(--background);
+-  --color-foreground: var(--foreground);
+-  --font-sans: var(--font-geist-sans);
+-  --font-serif: var(--font-serif);
+-  --font-mono: var(--font-geist-mono);
+-}
++/*
++  Contact sheet: one warm paper-and-ink ramp and one amber accent.
++  The stock Tailwind palettes are pointed at these so every screen matches.
++*/
++@theme {
++  --color-stone-50: #faf9f6;
++  --color-stone-100: #f2f0eb;
++  --color-stone-200: #e5e2db;
++  --color-stone-300: #d2cec5;
++  --color-stone-400: #9c978d;
++  --color-stone-500: #6b675f;
++  --color-stone-600: #55514b;
++  --color-stone-700: #3f3c37;
++  --color-stone-800: #292825;
++  --color-stone-900: #1b1a18;
++  --color-stone-950: #11110f;
+ 
+-/* Reveal content smoothly as it enters the viewport. */
+-.scroll-reveal {
+-  opacity: 0;
+-  transform: translate3d(0, 28px, 0);
+-  transition: opacity 700ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+-  will-change: opacity, transform;
+-}
++  --color-gray-50: var(--color-stone-50);
++  --color-gray-100: var(--color-stone-100);
++  --color-gray-200: var(--color-stone-200);
++  --color-gray-300: var(--color-stone-300);
++  --color-gray-400: var(--color-stone-400);
++  --color-gray-500: var(--color-stone-500);
++  --color-gray-600: var(--color-stone-600);
++  --color-gray-700: var(--color-stone-700);
++  --color-gray-800: var(--color-stone-800);
++  --color-gray-900: var(--color-stone-900);
++  --color-gray-950: var(--color-stone-950);
+ 
+-.scroll-reveal.is-visible {
+-  opacity: 1;
+-  transform: translate3d(0, 0, 0);
+-}
++  --color-neutral-50: var(--color-stone-50);
++  --color-neutral-100: var(--color-stone-100);
++  --color-neutral-200: var(--color-stone-200);
++  --color-neutral-300: var(--color-stone-300);
++  --color-neutral-400: var(--color-stone-400);
++  --color-neutral-500: var(--color-stone-500);
++  --color-neutral-600: var(--color-stone-600);
++  --color-neutral-700: var(--color-stone-700);
++  --color-neutral-800: var(--color-stone-800);
++  --color-neutral-900: var(--color-stone-900);
++  --color-neutral-950: var(--color-stone-950);
+ 
+-/* Text inside each reveal enters with a subtle upward motion and blur reduction. */
+-.scroll-reveal :is(h1, h2, h3, p, span) {
+-  opacity: 0;
+-  filter: blur(4px);
+-  transform: translate3d(0, 16px, 0);
+-  transition:
+-    opacity 650ms ease,
+-    filter 650ms ease,
+-    transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+-}
++  --color-amber-50: #fbf4ec;
++  --color-amber-100: #f5e6d4;
++  --color-amber-200: #ebcfac;
++  --color-amber-300: #dfb17c;
++  --color-amber-400: #d69a5b;
++  --color-amber-500: #bd7330;
++  --color-amber-600: #a65a1c;
++  --color-amber-700: #924a12;
++  --color-amber-800: #7a3c0f;
++  --color-amber-900: #63310f;
++  --color-amber-950: #3a1c07;
+ 
+-.scroll-reveal.is-visible :is(h1, h2, h3, p, span) {
+-  opacity: 1;
+-  filter: blur(0);
+-  transform: translate3d(0, 0, 0);
+-}
++  --color-blue-50: var(--color-amber-50);
++  --color-blue-400: var(--color-amber-400);
++  --color-blue-600: var(--color-amber-700);
++  --color-blue-700: var(--color-amber-800);
++  --color-blue-950: var(--color-amber-950);
+ 
+-.scroll-reveal.is-visible :is(h1, h2, h3, p, span):nth-child(2) {
+-  transition-delay: 100ms;
++  /* Controls 8px, cards 12px */
++  --radius-md: 0.375rem;
++  --radius-lg: 0.5rem;
++  --radius-xl: 0.5rem;
++  --radius-2xl: 0.75rem;
+ }
+ 
+-.scroll-reveal.is-visible :is(h1, h2, h3, p, span):nth-child(3) {
+-  transition-delay: 180ms;
++@theme inline {
++  --color-background: var(--background);
++  --color-foreground: var(--foreground);
++  --font-sans: var(--font-geist-sans);
++  --font-mono: var(--font-geist-mono);
+ }
+ 
+-.scroll-reveal.is-visible :is(h1, h2, h3, p, span):nth-child(4) {
+-  transition-delay: 260ms;
++:focus-visible {
++  outline: 2px solid var(--color-amber-600);
++  outline-offset: 2px;
+ }
+ 
+-/* Shared viewport reveal for all public-facing routes. */
+-.page-scroll-reveal {
+-  opacity: 0;
+-  filter: blur(3px);
+-  transform: translate3d(0, 22px, 0);
+-  transition:
+-    opacity 650ms ease,
+-    filter 650ms ease,
+-    transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+-  transition-delay: var(--reveal-delay, 0ms);
+-  will-change: opacity, transform;
++/* One entrance, used only on the home hero. */
++@keyframes enter {
++  from { opacity: 0; transform: translateY(8px); }
+ }
+ 
+-.page-scroll-reveal-visible {
+-  opacity: 1;
+-  filter: blur(0);
+-  transform: translate3d(0, 0, 0);
++.enter {
++  animation: enter 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+-  .scroll-reveal,
+-  .scroll-reveal.is-visible,
+-  .page-scroll-reveal,
+-  .page-scroll-reveal-visible {
+-    opacity: 1;
+-    filter: none;
+-    transform: none;
+-    transition: none;
+-    will-change: auto;
+-  }
+-
+-  .scroll-reveal :is(h1, h2, h3, p, span),
+-  .scroll-reveal.is-visible :is(h1, h2, h3, p, span) {
+-    opacity: 1;
+-    filter: none;
+-    transform: none;
+-    transition: none;
+-  }
++  .enter { animation: none; }
+ }
+diff --git a/app/layout.tsx b/app/layout.tsx
+index d39792e..9b4171e 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -1,6 +1,5 @@
+ import type { Metadata } from "next";
+-import { Geist, Geist_Mono, Playfair_Display, Raleway } from "next/font/google";
+-import PublicPageAnimations from "@/components/PublicPageAnimations";
++import { Geist, Geist_Mono, Raleway } from "next/font/google";
+ import "./globals.css";
+ 
+ const geistSans = Geist({
+@@ -18,13 +17,6 @@ const geistMono = Geist_Mono({
+   subsets: ["latin"],
+ });
+ 
+-// Import Font Serif untuk logo & heading estetik
+-const playfair = Playfair_Display({
+-  variable: "--font-serif",
+-  subsets: ["latin"],
+-  style: ["normal", "italic"],
+-});
+-
+ export const metadata: Metadata = {
+   title: "inStories creative",
+   description: "Creative photography and visual storytelling by inStories creative.",
+@@ -48,7 +40,7 @@ export default function RootLayout({
+     <html
+       lang="id"
+       suppressHydrationWarning
+-      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${raleway.variable} h-full antialiased`}
++      className={`${geistSans.variable} ${geistMono.variable} ${raleway.variable} h-full antialiased`}
+     >
+       <head>
+         <script
+@@ -57,8 +49,7 @@ export default function RootLayout({
+           }}
+         />
+       </head>
+-      <body className="min-h-full flex flex-col bg-[#f6f6f6] dark:bg-[#0f0f0f] font-sans text-stone-800 dark:text-stone-200">
+-        <PublicPageAnimations />
++      <body className="min-h-full flex flex-col bg-stone-50 dark:bg-stone-950 font-sans text-stone-800 dark:text-stone-200">
+         {children}
+       </body>
+     </html>
+diff --git a/app/login/page.tsx b/app/login/page.tsx
+index acb3c1a..5292e1f 100644
+--- a/app/login/page.tsx
++++ b/app/login/page.tsx
+@@ -90,16 +90,13 @@ export default function LoginPage() {
+   };
+ 
+   return (
+-    <div className="min-h-screen bg-[#f7f7f7] dark:bg-[#11110f]">
++    <div className="min-h-screen bg-stone-50 dark:bg-stone-950">
+       <AppHeader />
+       <main className="flex min-h-[calc(100vh-5rem)] items-center justify-center p-6">
+       <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+         
+         {/* Logo & Judul */}
+         <div className="text-center mb-8">
+-          <div className="flex flex-col items-center mb-4">
+-            <span className="font-serif italic text-3xl font-bold tracking-tight text-gray-900 dark:text-white">inStories creative</span>
+-          </div>
+           <h1 className="text-xl font-medium text-gray-800 dark:text-gray-100">
+             {isResetMode ? 'Reset Password' : 'Login Admin'}
+           </h1>
+@@ -133,7 +130,7 @@ export default function LoginPage() {
+   onChange={(e) => setEmail(e.target.value)}
+   placeholder="admin@pilihin-app.com"
+   required
+-  className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-all"
++  className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-colors"
+ />
+             </div>
+ 
+@@ -172,7 +169,7 @@ export default function LoginPage() {
+                 onChange={(e) => setEmail(e.target.value)}
+                 placeholder="admin@pilihin-app.com"
+                 required
+-              className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-all"              />
++              className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-colors"              />
+             </div>
+             
+             <div>
+@@ -196,7 +193,7 @@ export default function LoginPage() {
+   onChange={(e) => setPassword(e.target.value)}
+   placeholder="••••••••"
+   required
+-  className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-all"
++  className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-colors"
+ />
+             </div>
+ 
+diff --git a/app/page.tsx b/app/page.tsx
+index 1cc6181..375dbde 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -8,7 +8,6 @@ import { getPhotosPageFromGDrive } from '@/lib/gdrive';
+ import HeroSlideshow from '@/components/HeroSlideshow';
+ import PortfolioImage from '@/components/PortfolioImage';
+ import { Globe } from 'lucide-react';
+-import ScrollReveal from '@/components/ScrollReveal';
+ export default async function HomePage() {
+   const supabase = await createClient();
+ 
+@@ -23,7 +22,11 @@ const whatsappNumber = (
+ ).replace(/\D/g, '');
+ 
+ const whatsappUrl = `https://wa.me/${whatsappNumber}`;
+-const pricelistSource = await getGoogleSheetsPricelist();
++// The sheet being unreachable must not take the whole home page down.
++const pricelistSource = await getGoogleSheetsPricelist().catch((error) => {
++  console.error('Pricelist unavailable:', error);
++  return { services: [] };
++});
+ const normalizedPricelist = pricelistSource.services;
+   const whatsappMessage = encodeURIComponent(
+   'Halo inStories creative, saya ingin bertanya tentang layanan fotografi.'
+@@ -81,7 +84,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
+     ? portfolioHeroPhotos.map((photo) => photo.url.replace(/=s\d+/, '=s900'))
+     : ['https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&h=1600&q=85'];
+   return (
+-    <main className="min-h-screen bg-[#faf9f6] text-[#1c1c1c] transition-colors duration-300 dark:bg-[#11110f] dark:text-stone-100">
++    <main className="min-h-screen bg-stone-50 text-stone-900 transition-colors duration-300 dark:bg-stone-950 dark:text-stone-100">
+       <AppHeader
+         navigation={
+           <>
+@@ -94,91 +97,62 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
+           </>
+         }
+         actions={
+-          <a href="/admin" className="rounded-full bg-black px-5 py-2 text-sm text-white transition hover:bg-neutral-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white">Dashboard</a>
++          <a href="/admin" className="rounded-lg px-3 py-2 text-sm text-stone-600 transition-colors hover:bg-stone-900/5 dark:text-stone-300 dark:hover:bg-white/10">Dashboard</a>
+         }
+       />
+ 
+-      <section className="relative isolate mx-auto -mt-[8.25rem] max-w-7xl overflow-hidden px-6 pt-[calc(4rem+8.25rem)] pb-16 md:min-h-[720px] md:pt-[calc(6rem+8.25rem)] md:pb-24">
+-        <div className="absolute inset-y-0 right-0 w-full md:w-[72%]">
+-          <div className="absolute inset-0">
+-            <HeroSlideshow images={heroPhotos} interval={12000} />
++      <section className="enter mx-auto grid max-w-7xl items-center gap-10 px-6 pb-16 pt-8 md:min-h-[calc(100svh-4rem)] md:grid-cols-[1.1fr_1fr] md:gap-16 md:py-12">
++        <div>
++          <p className="text-sm text-amber-800 dark:text-amber-400">Photography & visual storytelling</p>
++          <h1 className="mt-4 text-4xl font-medium leading-[1.1] tracking-tight text-balance md:text-6xl">
++            Every story deserves to be remembered
++          </h1>
++          <p className="mt-6 max-w-md text-base leading-7 text-stone-600 dark:text-stone-300">
++            Mengabadikan momen berharga menjadi cerita visual yang dapat kamu kenang selamanya.
++          </p>
++          <div className="mt-8 flex flex-wrap gap-3">
++            <Link href="/booking" className="rounded-lg bg-amber-700 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-amber-800">Book a session</Link>
++            <a href="#portfolio" className="rounded-lg border border-stone-900/15 px-6 py-3 text-sm font-medium transition-colors hover:bg-stone-900/5 dark:border-white/15 dark:hover:bg-white/5">Explore portfolio</a>
+           </div>
+-          <div className="absolute inset-0 bg-gradient-to-r from-[#faf9f6] via-[#faf9f6]/75 to-transparent dark:from-[#11110f] dark:via-[#11110f]/65" />
+-          <div className="absolute inset-0 bg-gradient-to-t from-[#faf9f6] via-transparent to-[#faf9f6]/25 dark:from-[#11110f] dark:via-transparent dark:to-[#11110f]/20" />
+-          <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#faf9f6] to-transparent dark:from-[#11110f]" />
+         </div>
+-
+-        <div className="relative z-10 flex min-h-[520px] items-center md:min-h-[570px]">
+-          <ScrollReveal className="w-full">
+-          <div className="max-w-2xl md:w-[62%]">
+-            <p className="mb-6 text-xs uppercase tracking-[0.3em] text-amber-800 dark:text-amber-400">
+-              Photography & Visual Storytelling
+-            </p>
+-
+-            <h1 className="text-5xl font-medium leading-[1.1] tracking-tight md:text-7xl">
+-              Every story deserves to be{" "}
+-              <span className="text-neutral-400 dark:text-neutral-500">remembered.</span>
+-            </h1>
+-
+-            <p className="mt-8 max-w-md text-base leading-7 text-neutral-600 dark:text-neutral-300">
+-              Mengabadikan momen berharga menjadi cerita visual
+-              yang dapat kamu kenang selamanya.
+-            </p>
+-
+-            <div className="mt-8 flex flex-wrap gap-3"><Link href="/booking" className="inline-block rounded-full bg-amber-700 px-7 py-4 text-sm text-white transition hover:bg-amber-800">Book a Session ↗</Link><a href="#portfolio" className="inline-block rounded-full border border-black/15 px-7 py-4 text-sm transition hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5">Explore Portfolio</a></div>
+-          </div>
+-          </ScrollReveal>
++        <div className="mx-auto w-full max-w-md md:mr-0">
++          <HeroSlideshow images={heroPhotos} interval={12000} />
+         </div>
+-        <p className="absolute bottom-6 right-8 z-10 text-right text-xs tracking-widest text-neutral-500 dark:text-neutral-300">
+-          MOMENTS · STORIES · MEMORIES
+-        </p>
+       </section>
+ 
+-      
+ <section id="portfolio" className="border-t border-black/10 dark:border-white/10 px-6 py-24">
+   <div className="mx-auto max-w-7xl">
+-    <ScrollReveal><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
++    <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+       <div>
+-        <p className="text-xs uppercase tracking-[0.25em] text-neutral-400">
+-          Selected Works
+-        </p>
+-        <h2 className="mt-4 text-4xl font-medium md:text-6xl">
+-          Stories worth keeping.
++        <h2 className="text-3xl font-medium tracking-tight md:text-5xl">
++          Stories worth keeping
+         </h2>
+       </div>
+ 
+       <p className="max-w-xs text-sm leading-6 text-neutral-500">
+         A collection of moments, emotions, and stories captured through our lens.
+       </p>
+-    </div></ScrollReveal>
++    </div>
+ 
+     {portfolioCategoriesWithPhotos.length > 0 ? (
+       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+         {portfolioCategoriesWithPhotos.map((category, index) => {
+           const cover = category.photos[0];
+           return (
+-            <ScrollReveal key={category.slug} delay={index * 90}><Link href={`/portfolio/${category.slug}`} className="group block overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-[#1b1b18]">
+-              <div className="relative overflow-hidden bg-neutral-200 dark:bg-neutral-800">
++            <Link key={category.slug} href={`/portfolio/${category.slug}`} className="group block">
++              <div className="relative overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800">
+                 {cover ? (
+                   <PortfolioImage src={cover.url} alt={category.title} width={cover.width} height={cover.height} loading="lazy"
+-                    className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-105" />
++                    className="aspect-[4/3] w-full object-cover" />
+                 ) : (
+-                  <div className="flex aspect-[3/4] items-center justify-center p-6 text-center text-neutral-500 dark:text-neutral-400">
+-                    <span className="font-serif text-2xl">{category.title}</span>
+-                  </div>
++                  <div className="aspect-[4/3]" />
+                 )}
+-                <span className="absolute left-4 top-4 bg-[#faf9f6]/90 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-neutral-700 backdrop-blur dark:bg-[#11110f]/85 dark:text-neutral-200">
+-                  {String(index + 1).padStart(2, '0')} / Selected Work
+-                </span>
+               </div>
+-              <div className="p-5">
+-                <div className="flex items-center justify-between gap-3">
+-                  <h3 className="text-lg font-medium transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400">{category.title}</h3>
+-                  <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 text-lg transition-all group-hover:border-amber-700 group-hover:bg-amber-700 group-hover:text-white dark:border-white/15 dark:group-hover:border-amber-400 dark:group-hover:bg-amber-400 dark:group-hover:text-neutral-900">↗</span>
+-                </div>
+-                <p className="mt-2 text-xs tracking-wide text-neutral-400">Explore collection</p>
++              <div className="mt-3 flex items-baseline gap-3">
++                <span className="font-mono text-xs tabular-nums text-stone-500">{String(index + 1).padStart(2, '0')}</span>
++                <h3 className="text-base font-medium group-hover:text-amber-700 dark:group-hover:text-amber-400">{category.title}</h3>
+               </div>
+-            </Link></ScrollReveal>
++            </Link>
+           );
+         })}
+       </div>
+@@ -192,23 +166,26 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
+ 
+ 
+       
+-<section id="services" className="bg-[#f1efe9] dark:bg-[#1c1c19] px-6 py-24">
+-  <div className="mx-auto max-w-7xl"><ScrollReveal><div><p className="text-xs uppercase tracking-[0.25em] text-neutral-400">What We Do</p>
+-    <div className="mt-4 flex flex-col justify-between gap-6 md:flex-row md:items-end"><h2 className="max-w-xl text-4xl font-medium leading-tight md:text-6xl">Photography for every chapter of your story.</h2><p className="max-w-sm text-sm leading-7 text-neutral-500">Explore our photography and videography services.</p></div></div></ScrollReveal>
+-    <div className="mt-16 grid gap-5 border-t border-black/15 pt-8 sm:grid-cols-2 lg:grid-cols-3 dark:border-white/15">
+-      {normalizedPricelist.filter((service:any)=>service.showInService!==false).map((service:any,index:number)=><ScrollReveal key={service.id} delay={index*100}><Link href={`/pricelist?service=${encodeURIComponent(service.id)}`} className="group relative isolate flex min-h-64 flex-col justify-between overflow-hidden rounded-2xl border border-black/10 bg-neutral-800 p-6 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/10">
+-        {service.headerImageUrl&&<Image src={service.headerImageUrl} alt="" aria-hidden="true" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} className="z-0 object-cover transition-transform duration-700 group-hover:scale-105"/>}
+-        <div aria-hidden="true" className="absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/15"/>
+-        <div className="relative z-20"><p className="text-xs uppercase tracking-[0.25em] text-white/70">Service {String(index+1).padStart(2,'0')}</p><h3 className="mt-4 text-2xl font-medium transition-colors group-hover:text-amber-200">{service.title}</h3>{service.description&&<p className="mt-3 text-sm leading-7 text-white/80">{service.description}</p>}</div>
+-        <span className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-amber-200">Explore Service <span aria-hidden="true">↗</span></span>
+-      </Link></ScrollReveal>)}
++<section id="services" className="bg-stone-100 px-6 py-24 dark:bg-stone-900">
++  <div className="mx-auto max-w-7xl">
++    <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
++      <h2 className="max-w-xl text-3xl font-medium leading-tight tracking-tight text-balance md:text-5xl">Photography for every chapter of your story</h2>
++      <p className="max-w-sm text-sm leading-6 text-stone-600 dark:text-stone-400">Explore our photography and videography services.</p>
++    </div>
++    <div className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
++      {normalizedPricelist.filter((service:any)=>service.showInService!==false).map((service:any)=><Link key={service.id} href={`/pricelist?service=${encodeURIComponent(service.id)}`} className="group block">
++        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800">
++          {service.headerImageUrl&&<Image src={service.headerImageUrl} alt="" aria-hidden="true" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} className="object-cover"/>}
++        </div>
++        <h3 className="mt-4 text-xl font-medium group-hover:text-amber-700 dark:group-hover:text-amber-400">{service.title}</h3>
++        {service.description&&<p className="mt-2 text-sm leading-6 text-stone-600 dark:text-stone-400">{service.description}</p>}
++        <span className="mt-3 inline-block text-sm font-medium text-amber-700 dark:text-amber-400">Explore service</span>
++      </Link>)}
+     </div>
+   </div>
+ </section>
+ 
+-
+-      
+-<footer id="contact" className="border-t border-black/10 px-6 py-10 dark:border-white/10">
++<footer id="contact" className="border-t border-black/10 px-6 pt-10 pb-24 dark:border-white/10">
+   <div className="mx-auto max-w-7xl">
+     <div className="flex items-center justify-between gap-6">
+       <Link href="/" className="flex w-fit shrink-0 items-center gap-3 leading-none">
+@@ -254,17 +231,12 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
+       })}
+     </div>
+ 
+-      <a href={whatsappContactUrl} target="_blank" rel="noopener noreferrer"
+-      aria-label="Chat melalui WhatsApp" title="Chat melalui WhatsApp"
+-      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] transition hover:bg-[#1ebe5d]">
+-      <img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="WhatsApp" width="25" height="25" className="h-[25px] w-[25px]" />
+-      </a>
+     </div>
+ 
+     <div className="mt-9 border-t border-black/10 pt-5 text-xs text-neutral-500 dark:border-white/10">
+       <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
+         <p>© {new Date().getFullYear()} inStories creative</p>
+-        <p>Capturing moments, preserving memories.</p>
++        <p>Capturing moments, preserving memories</p>
+       </div>
+     </div>
+   </div>
+@@ -272,7 +244,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
+ 
+       <a href={whatsappContactUrl} target="_blank" rel="noopener noreferrer"
+         aria-label="Chat melalui WhatsApp" title="Chat melalui WhatsApp"
+-        className="fixed bottom-6 right-6 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-lg shadow-black/20 transition hover:scale-105 hover:bg-[#1ebe5d] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40">
++        className="fixed bottom-6 right-6 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-md transition hover:bg-[#1ebe5d] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40">
+         <img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="" aria-hidden="true" width="28" height="28" className="h-7 w-7" />
+       </a>
+ 
+diff --git a/app/portfolio/[slug]/page.jsx b/app/portfolio/[slug]/page.jsx
+index da1dc20..4520d3b 100644
+--- a/app/portfolio/[slug]/page.jsx
++++ b/app/portfolio/[slug]/page.jsx
+@@ -30,17 +30,16 @@ export default async function PortfolioCategoryPage({ params }) {
+   const { photos, nextPageToken } = await getPhotosPageFromGDrive(category.folderId, { pageSize: 20, imageSize: 500 });
+ 
+   return (
+-    <main className="min-h-screen bg-[#faf9f6] text-[#1c1c1c] dark:bg-[#11110f] dark:text-[#f5f3ee]">
++    <main className="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+       <AppHeader />
+       <section className="mx-auto max-w-7xl px-6 py-16 md:py-24">
+         <div className="mb-12 max-w-3xl">
+-          <p className="text-xs uppercase tracking-[0.25em] text-neutral-400">Portfolio / Selected Works</p>
+-          <h1 className="mt-4 text-4xl font-medium md:text-6xl">{category.title}</h1>
++          <h1 className="text-4xl font-medium tracking-tight md:text-6xl">{category.title}</h1>
+           <p className="mt-5 max-w-xl text-sm leading-7 text-neutral-500 dark:text-neutral-400">
+             A collection of moments and stories captured through our lens.
+           </p>
+           <div className="mt-7">
+-            <a href="/pricelist" className="inline-flex items-center rounded-full bg-[#1c1c1c] px-6 py-3 text-sm font-medium text-white transition hover:bg-neutral-700 dark:bg-[#f5f3ee] dark:text-[#1c1c1c] dark:hover:bg-white">
++            <a href="/pricelist" className="inline-flex items-center rounded-lg bg-stone-900 px-6 py-3 text-sm font-medium text-white transition hover:bg-neutral-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white">
+               Lihat Pricelist
+             </a>
+           </div>
+diff --git a/app/pricelist/page.jsx b/app/pricelist/page.jsx
+index b899039..4b0c3d5 100644
+--- a/app/pricelist/page.jsx
++++ b/app/pricelist/page.jsx
+@@ -6,33 +6,31 @@ export default async function PricelistPage({ searchParams }) {
+   const params = await searchParams;
+   const selectedServiceId = typeof params?.service === 'string' ? params.service : '';
+   const supabase = await createClient();
+-  const prices = await getGoogleSheetsPricelist();
++  const prices = await getGoogleSheetsPricelist().catch((error) => {
++    console.error('Pricelist unavailable:', error);
++    return null;
++  });
+   const { data: waSetting } = await supabase.from('settings').select('value').eq('key', 'whatsapp_number').maybeSingle();
+   const wa = String(waSetting?.value || process.env.NEXT_PUBLIC_DEFAULT_WHATSAPP || '201553538819').replace(/\\D/g, '');
+   const bookingUrl = '/booking';
+   const packageIds = ['solo', 'duo', 'group', 'large', 'extended'];
+ 
+   return (
+-    <main className="relative isolate min-h-screen bg-[#faf9f6] text-[#1c1c1c] dark:bg-[#11110f] dark:text-stone-100">
+-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_75%_at_50%_15%,rgba(255,255,255,0.95)_0%,rgba(255,255,255,0.55)_38%,rgba(255,255,255,0)_78%)] dark:bg-[radial-gradient(ellipse_90%_75%_at_50%_15%,rgba(255,220,170,0.12)_0%,rgba(255,220,170,0.05)_42%,rgba(255,220,170,0)_80%)]" />
+-      </div>
+-      <AppHeader navigation={<><a href="/" className="hover:text-amber-700">Home</a><a href="/pricelist" className="text-amber-700 dark:text-amber-400">Pricelist</a><a href="/booking" className="hover:text-amber-700">Booking</a><a href="/#portfolio" className="hover:text-amber-700">Portfolio</a><a href="/#services" className="hover:text-amber-700">Service</a><a href="/#contact" className="hover:text-amber-700">Contact</a></>} actions={<a href="/admin" className="rounded-full bg-black px-4 py-2 text-sm text-white dark:bg-stone-100 dark:text-neutral-900">Dashboard</a>} />
+-      <section className="mx-auto max-w-7xl px-6 pb-16 pt-20 md:pt-28">
++    <main className="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
++      <AppHeader navigation={<><a href="/" className="hover:text-amber-700">Home</a><a href="/pricelist" aria-current="page">Pricelist</a><a href="/booking" className="hover:text-amber-700">Booking</a><a href="/#portfolio" className="hover:text-amber-700">Portfolio</a><a href="/#services" className="hover:text-amber-700">Service</a><a href="/#contact" className="hover:text-amber-700">Contact</a></>} actions={<a href="/admin" className="rounded-lg px-3 py-2 text-sm text-stone-600 transition-colors hover:bg-stone-900/5 dark:text-stone-300 dark:hover:bg-white/10">Dashboard</a>} />
++      <section className="mx-auto max-w-7xl px-6 pb-16 pt-12">
++        <h1 className="text-4xl font-medium tracking-tight md:text-6xl">Pricelist</h1>
++        {!prices && <p role="alert" className="mt-4 text-sm text-stone-600 dark:text-stone-400">Daftar harga sedang tidak bisa dimuat. Coba lagi sebentar lagi.</p>}
+         {selectedServiceId && <div className="mt-8 text-center"><a href="/pricelist" className="text-sm text-amber-800 underline underline-offset-4 dark:text-amber-400">← Lihat semua service</a></div>}
+         <div className="mt-14 space-y-16">
+-          {(selectedServiceId ? prices.services.filter(service => service.id === selectedServiceId) : prices.services).map((service,serviceIndex)=><section id={service.id} key={service.id||serviceIndex}>
+-            <header className="relative left-1/2 isolate mb-8 flex h-[32vw] min-h-40 max-h-[480px] w-screen -translate-x-1/2 items-end overflow-hidden bg-neutral-800 px-7 py-8 text-white shadow-lg sm:h-[24vw] sm:min-h-56 sm:max-h-[420px] sm:px-10 sm:py-10">
+-              {service.headerImageUrl ? <img src={service.headerImageUrl} alt="" aria-hidden="true" className="absolute inset-0 z-0 h-full w-full object-cover" loading="lazy" /> : <div aria-hidden="true" className="absolute inset-0 -z-20 bg-gradient-to-br from-stone-700 via-neutral-800 to-black" />}
+-              <div aria-hidden="true" className="absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
+-              <div className="relative z-20 max-w-3xl">
+-                <p className="text-xs uppercase tracking-[0.25em] text-white/75 drop-shadow-[0_2px_5px_rgba(0,0,0,0.95)]">Service {String(serviceIndex+1).padStart(2,'0')}</p>
+-                <h2 className="mt-2 font-serif text-3xl md:text-5xl drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]">{service.title}</h2>
+-                {service.description&&<p className="mt-3 max-w-2xl text-sm leading-7 text-white/85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">{service.description}</p>}
+-              </div>
++          {(selectedServiceId ? (prices?.services || []).filter(service => service.id === selectedServiceId) : prices?.services || []).map((service,serviceIndex)=><section id={service.id} key={service.id||serviceIndex}>
++            <header className="mb-8">
++              {service.headerImageUrl && <img src={service.headerImageUrl} alt="" aria-hidden="true" className="mb-6 h-48 w-full rounded-xl object-cover md:h-80" loading="lazy" />}
++              <h2 className="text-3xl font-medium tracking-tight">{service.title}</h2>
++              {service.description&&<p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600 dark:text-stone-400">{service.description}</p>}
+             </header>
+-            {([['photoPackages','Photo Packages'],['videoPackages','Video Packages']]).map(([field,heading])=><div className="mt-8" key={field}><h3 className="mb-5 text-lg font-medium">{heading}</h3>{service[field]?.length?<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{service[field].map((item,i)=><article key={i} className="flex flex-col rounded-2xl border border-black/10 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#1b1b18]">{item.detail&&<p className="text-xs uppercase tracking-[0.2em] text-neutral-400">{item.detail}</p>}<h4 className="mt-3 text-xl font-medium">{item.name}</h4>{item.price&&<p className="mt-5 font-serif text-3xl">{item.price}</p>}<div className="mt-6 space-y-3 border-t border-black/10 pt-5 text-sm text-neutral-600 dark:border-white/10 dark:text-neutral-300">{[item.duration,item.locations,item.photos,item.extras].filter(Boolean).map((feature,j)=><p key={j}>✦ {feature}</p>)}</div><a href={bookingUrl} className="mt-7 rounded-full bg-black px-5 py-3 text-center text-sm text-white transition hover:bg-neutral-700 dark:bg-stone-100 dark:text-neutral-900">Book Service ↗</a></article>)}</div>:<p className="text-sm text-neutral-400">Paket {heading.toLowerCase()} segera tersedia.</p>}</div>)}
+-            {service.addons?.length>0&&<div className="mt-8 border-t border-black/10 pt-7 dark:border-white/10"><div className="mb-5 flex items-end justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.2em] text-amber-700 dark:text-amber-400">Optional extras</p><h3 className="mt-1 font-serif text-2xl">Add-ons</h3><p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Upgrade sesi kamu dengan tambahan yang tersedia.</p></div><span className="hidden text-sm text-neutral-400 sm:block">Customize your session</span></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{service.addons.map((item,i)=><div key={i} className="flex items-center justify-between gap-4 rounded-xl border border-black/10 bg-white/70 px-4 py-4 transition-colors hover:border-amber-600/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-amber-400/30"><div className="flex min-w-0 items-center gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-amber-600/25 text-sm text-amber-700 dark:border-amber-400/25 dark:text-amber-400">+</span><span className="text-sm font-medium leading-snug">{item.name}</span></div>{item.price&&<span className="shrink-0 text-sm font-medium text-neutral-600 dark:text-neutral-300">{item.price}</span>}</div>)}</div></div>}
++            {([['photoPackages','Photo packages'],['videoPackages','Video packages']]).map(([field,heading])=><div className="mt-8" key={field}><h3 className="mb-5 text-lg font-medium">{heading}</h3>{service[field]?.length?<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{service[field].map((item,i)=><article key={i} className="flex flex-col rounded-2xl border border-black/10 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-stone-900">{item.detail&&<p className="text-xs text-neutral-500">{item.detail}</p>}<h4 className="mt-3 text-xl font-medium">{item.name}</h4>{item.price&&<p className="mt-5 text-3xl">{item.price}</p>}<div className="mt-6 space-y-3 border-t border-black/10 pt-5 text-sm text-neutral-600 dark:border-white/10 dark:text-neutral-300">{[item.duration,item.locations,item.photos,item.extras].filter(Boolean).map((feature,j)=><p key={j}>{feature}</p>)}</div><a href={bookingUrl} className="mt-7 rounded-lg bg-stone-900 px-5 py-3 text-center text-sm text-white transition hover:bg-neutral-700 dark:bg-stone-100 dark:text-neutral-900">Book service</a></article>)}</div>:<p className="text-sm text-neutral-500">Paket {heading.toLowerCase()} segera tersedia.</p>}</div>)}
++            {service.addons?.length>0&&<div className="mt-8 border-t border-black/10 pt-7 dark:border-white/10"><div className="mb-5 flex items-end justify-between gap-4"><div><h3 className="mt-1 text-2xl">Add-ons</h3><p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Upgrade sesi kamu dengan tambahan yang tersedia.</p></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{service.addons.map((item,i)=><div key={i} className="flex items-center justify-between gap-4 rounded-xl border border-black/10 bg-white/70 px-4 py-4 transition-colors dark:border-white/10 dark:bg-white/[0.03]"><div className="flex min-w-0 items-center gap-3"><span className="text-sm font-medium leading-snug">{item.name}</span></div>{item.price&&<span className="shrink-0 text-sm font-medium text-neutral-600 dark:text-neutral-300">{item.price}</span>}</div>)}</div></div>}
+           </section>)}
+         </div>
+       </section>
+diff --git a/app/reset-password/page.tsx b/app/reset-password/page.tsx
+index 986b421..b3df838 100644
+--- a/app/reset-password/page.tsx
++++ b/app/reset-password/page.tsx
+@@ -160,8 +160,8 @@ function ResetPasswordForm() {
+ 
+   if (status === 'validating') {
+     return (
+-      <div className="min-h-screen bg-[#f7f7f7] flex items-center justify-center p-6">
+-        <p className="text-sm text-gray-500 animate-pulse">
++      <div className="min-h-screen bg-stone-50 flex items-center justify-center p-6">
++        <p className="text-sm text-gray-500">
+           Memvalidasi akses keamanan...
+         </p>
+       </div>
+@@ -170,7 +170,7 @@ function ResetPasswordForm() {
+ 
+   if (status === 'invalid') {
+     return (
+-      <div className="min-h-screen bg-[#f7f7f7] flex items-center justify-center p-6">
++      <div className="min-h-screen bg-stone-50 flex items-center justify-center p-6">
+         <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+           <div className="text-center mb-6">
+             <h1 className="text-xl font-medium text-gray-800">
+@@ -194,7 +194,7 @@ function ResetPasswordForm() {
+   }
+ 
+   return (
+-    <div className="min-h-screen bg-[#f7f7f7] flex items-center justify-center p-6">
++    <div className="min-h-screen bg-stone-50 flex items-center justify-center p-6">
+       <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+         <div className="text-center mb-8">
+           <h1 className="text-xl font-medium text-gray-800">
+@@ -234,7 +234,7 @@ function ResetPasswordForm() {
+   required
+   minLength={6}
+   autoComplete="new-password"
+-  className="w-full p-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-all"
++  className="w-full p-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-colors"
+   placeholder="Minimal 6 karakter"
+   disabled={loading || status === 'success'}
+ />
+@@ -252,7 +252,7 @@ function ResetPasswordForm() {
+   required
+   minLength={6}
+   autoComplete="new-password"
+-  className="w-full p-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-all"
++  className="w-full p-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-colors"
+   placeholder="Ulangi password baru"
+   disabled={loading || status === 'success'}
+ />
+@@ -285,8 +285,8 @@ export default function ResetPasswordPage() {
+   return (
+     <Suspense
+       fallback={
+-        <div className="min-h-screen bg-[#f7f7f7] flex items-center justify-center p-6">
+-          <p className="text-sm text-gray-500 animate-pulse">
++        <div className="min-h-screen bg-stone-50 flex items-center justify-center p-6">
++          <p className="text-sm text-gray-500">
+             Memuat halaman...
+           </p>
+         </div>
+diff --git a/components/AppHeader.tsx b/components/AppHeader.tsx
+index 50b8151..50bf4bc 100644
+--- a/components/AppHeader.tsx
++++ b/components/AppHeader.tsx
+@@ -50,27 +50,25 @@ export default function AppHeader({ navigation, actions }: AppHeaderProps) {
+ 
+   return (
+     <header
+-      className={`sticky top-0 z-50 w-full px-4 transition-all duration-300 sm:px-6 ${
++      className={`sticky top-0 z-50 w-full border-b px-4 transition-colors duration-200 sm:px-6 ${
+         isScrolled
+-          ? 'border-b border-black/5 bg-[#faf9f6]/65 shadow-sm backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-[#11110f]/65'
+-          : 'bg-gradient-to-b from-[#faf9f6]/90 via-[#faf9f6]/55 to-transparent backdrop-blur-[2px] dark:from-[#11110f]/90 dark:via-[#11110f]/55 dark:to-transparent'
++          ? 'border-stone-900/10 bg-stone-50 dark:border-white/10 dark:bg-stone-950'
++          : 'border-transparent'
+       }`}
+     >
+       <div className="relative mx-auto max-w-7xl">
+-        <div className="flex min-h-[4.5rem] items-center justify-between gap-3">
++        <div className="flex min-h-16 items-center justify-between gap-3">
+           <Link href="/" className="flex w-fit shrink-0 items-center gap-2 leading-tight">
+-            <img src="/instories.svg" alt="Logo inStories creative" className="h-10 w-7 shrink-0 object-contain transition-[filter] duration-200 dark:invert" />
+-            <span className="flex flex-col">
+-              <span className="font-raleway text-xl not-italic tracking-tight text-gray-900 dark:text-white sm:text-2xl">in<span className="font-bold not-italic">Stories</span> <span className="text-gray-900 dark:text-white">creative</span></span>
+-            </span>
++            <img src="/instories.svg" alt="Logo inStories creative" className="h-10 w-7 shrink-0 object-contain dark:invert" />
++            <span className="font-raleway text-xl tracking-tight text-stone-900 dark:text-white">in<span className="font-bold">Stories</span> creative</span>
+           </Link>
+-          <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-3">
++          <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
+             {actions}
+             <ThemeToggle />
+           </div>
+         </div>
+         {navigation && (
+-          <nav className="flex min-h-11 w-full items-center justify-start gap-2 overflow-x-auto px-1 py-2 text-xs whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 sm:gap-3 sm:text-sm md:absolute md:left-1/2 md:top-1/2 md:min-h-0 md:w-auto md:justify-center md:-translate-x-1/2 md:-translate-y-1/2 md:px-0 md:py-0 [&>a]:rounded-full [&>a]:border [&>a]:border-black/10 [&>a]:bg-black/[0.035] [&>a]:px-3 [&>a]:py-2 [&>a]:transition-all [&>a:hover]:border-amber-700/25 [&>a:hover]:bg-amber-700/10 dark:[&>a]:border-white/10 dark:[&>a]:bg-white/[0.06] dark:[&>a:hover]:bg-white/10 [&>span]:rounded-full [&>span]:border [&>span]:border-amber-700/30 [&>span]:bg-amber-700/15 [&>span]:px-3 [&>span]:py-2 [&>span]:font-medium [&>span]:text-amber-800 dark:[&>span]:border-amber-400/25 dark:[&>span]:bg-amber-400/10 dark:[&>span]:text-amber-300 [&>button]:rounded-full [&>button]:border [&>button]:border-black/10 [&>button]:bg-black/[0.035] [&>button]:px-3 [&>button]:py-2 [&>button]:transition-all [&>button:hover]:border-amber-700/25 [&>button:hover]:bg-amber-700/10 dark:[&>button]:border-white/10 dark:[&>button]:bg-white/[0.06] dark:[&>button:hover]:bg-white/10 [&>a[data-active=true]]:border-amber-700/30 [&>a[data-active=true]]:bg-amber-700/15 [&>a[data-active=true]]:font-medium [&>a[data-active=true]]:text-amber-800 dark:[&>a[data-active=true]]:border-amber-400/25 dark:[&>a[data-active=true]]:bg-amber-400/10 dark:[&>a[data-active=true]]:text-amber-300">
++          <nav className="flex w-full items-center justify-between overflow-x-auto pb-2 text-[13px] whitespace-nowrap text-stone-600 [scrollbar-width:none] dark:text-stone-400 md:absolute md:left-1/2 md:top-1/2 md:w-auto md:-translate-x-1/2 md:-translate-y-1/2 md:justify-center md:gap-1 md:pb-0 md:text-sm [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 [&>*]:rounded-lg [&>*]:px-1.5 [&>*]:py-2 [&>*]:text-inherit! [&>*]:transition-colors md:[&>*]:px-3 [&>*:hover]:bg-stone-900/5 dark:[&>*:hover]:bg-white/10 [&>[aria-current=page]]:bg-stone-900/8 [&>[aria-current=page]]:text-stone-900! dark:[&>[aria-current=page]]:bg-white/10 dark:[&>[aria-current=page]]:text-white! [&>a[data-active=true]]:bg-stone-900/8 [&>a[data-active=true]]:text-stone-900! dark:[&>a[data-active=true]]:bg-white/10 dark:[&>a[data-active=true]]:text-white!">
+             {navigation}
+           </nav>
+         )}
+diff --git a/components/BroadcastModal.tsx b/components/BroadcastModal.tsx
+index 15eb509..0ebf934 100644
+--- a/components/BroadcastModal.tsx
++++ b/components/BroadcastModal.tsx
+@@ -158,7 +158,7 @@ export default function BroadcastModal({
+               <MessageSquare size={20} className="text-emerald-600 dark:text-emerald-400" />
+             </div>
+             <div>
+-              <h2 className="font-semibold text-gray-900 dark:text-white">Broadcast Chat</h2>
++              <h2 className="font-medium text-gray-900 dark:text-white">Broadcast Chat</h2>
+               <p className="text-xs text-gray-500 dark:text-gray-400">Pilih klien & kirim pesan via WhatsApp</p>
+             </div>
+           </div>
+@@ -177,7 +177,7 @@ export default function BroadcastModal({
+           <div className="flex gap-2">
+             <button
+               onClick={() => setTemplateType('ready')}
+-              className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all ${
++              className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-colors ${
+                 templateType === 'ready'
+                   ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
+                   : 'bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-neutral-700'
+@@ -187,7 +187,7 @@ export default function BroadcastModal({
+             </button>
+             <button
+               onClick={() => setTemplateType('custom')}
+-              className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all ${
++              className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-colors ${
+                 templateType === 'custom'
+                   ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
+                   : 'bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-neutral-700'
+@@ -200,8 +200,8 @@ export default function BroadcastModal({
+           {/* Client Selection */}
+           <div className="space-y-3">
+             <div className="flex items-center justify-between">
+-              <h3 className="font-semibold text-gray-900 dark:text-white text-sm">Pilih Klien</h3>
+-              <span className="text-xs bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-full font-medium">
++              <h3 className="font-medium text-gray-900 dark:text-white text-sm">Pilih Klien</h3>
++              <span className="text-xs bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-lg font-medium">
+                 {selectedClients.length} Dipilih
+               </span>
+             </div>
+@@ -209,7 +209,7 @@ export default function BroadcastModal({
+             {/* Search & Quick Actions */}
+             <div className="space-y-2">
+               <div className="relative">
+-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" />
++                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
+                 <input
+                   type="text"
+                   placeholder="Cari nama klien..."
+@@ -238,7 +238,7 @@ export default function BroadcastModal({
+             {/* Client List */}
+             <div className="border border-gray-200 dark:border-neutral-800 rounded-lg max-h-48 overflow-y-auto bg-gray-50 dark:bg-neutral-950">
+               {filteredClients.length === 0 ? (
+-                <div className="p-4 text-center text-sm text-gray-400 dark:text-gray-500">
++                <div className="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                   Tidak ada klien yang sesuai dengan pencarian.
+                 </div>
+               ) : (
+@@ -257,7 +257,7 @@ export default function BroadcastModal({
+                       <span className="text-sm font-medium text-gray-900 dark:text-gray-100 flex-1">
+                         {client.client_name}
+                       </span>
+-                      <span className="text-xs text-gray-400 dark:text-gray-500">
++                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                         /{client.slug}
+                       </span>
+                     </label>
+@@ -270,7 +270,7 @@ export default function BroadcastModal({
+           {/* Custom Message Input */}
+           {templateType === 'custom' && (
+             <div className="space-y-2">
+-              <label className="block text-sm font-semibold text-gray-900 dark:text-white">
++              <label className="block text-sm font-medium text-gray-900 dark:text-white">
+                 Custom Message
+               </label>
+               <textarea
+@@ -293,7 +293,7 @@ export default function BroadcastModal({
+                 onClick={() => setShowPreview(!showPreview)}
+                 className="w-full flex items-center justify-between p-3 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
+               >
+-                <span className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
++                <span className="text-sm font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                   {showPreview ? <EyeOff size={16} /> : <Eye size={16} />}
+                   Preview Pesan
+                 </span>
+diff --git a/components/HeroSlideshow.tsx b/components/HeroSlideshow.tsx
+index c6da8b5..c7b7af4 100644
+--- a/components/HeroSlideshow.tsx
++++ b/components/HeroSlideshow.tsx
+@@ -46,17 +46,18 @@ export default function HeroSlideshow({ images, interval = 12000 }: HeroSlidesho
+ 
+   return (
+     <div
+-      className="absolute inset-0 select-none"
++      className="select-none"
+       onContextMenu={(event) => event.preventDefault()}
+       onDragStart={(event) => event.preventDefault()}
+       aria-label="inStories creative portfolio slideshow"
+     >
++      <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800">
+       {previousIndex !== null && images[previousIndex] && (
+         <Image
+           src={images[previousIndex]}
+           alt=""
+           fill
+-          sizes="100vw"
++          sizes="(max-width: 768px) 100vw, 448px"
+           quality={75}
+           draggable={false}
+           aria-hidden="true"
+@@ -68,11 +69,16 @@ export default function HeroSlideshow({ images, interval = 12000 }: HeroSlidesho
+         src={image}
+         alt="inStories creative portfolio photography"
+         fill
+-        sizes="100vw"
++        sizes="(max-width: 768px) 100vw, 448px"
+         quality={75}
+         draggable={false}
+         className={`object-cover transition-opacity duration-[1800ms] ease-in-out ${previousIndex !== null && !isFading ? 'opacity-0' : 'opacity-100'}`}
+ />
++      </div>
++      {/* Frame number, as on a contact sheet */}
++      <p className="mt-2 text-right font-mono text-xs tabular-nums text-stone-500">
++        {String(activeIndex + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
++      </p>
+     </div>
+   );
+ }
+diff --git a/components/PortfolioGallery.tsx b/components/PortfolioGallery.tsx
+index 5dfe5c1..ad54b7c 100644
+--- a/components/PortfolioGallery.tsx
++++ b/components/PortfolioGallery.tsx
+@@ -79,9 +79,10 @@ export default function PortfolioGallery({
+                 width={photo.width}
+                 height={photo.height}
+                 loading="lazy"
+-                className="block h-auto w-full object-contain transition duration-700 hover:scale-[1.02]"
++                className="block h-auto w-full object-contain rounded-md"
+               />
+             </button>
++            <figcaption className="mt-1 font-mono text-xs tabular-nums text-stone-500">{String(index + 1).padStart(2, '0')}</figcaption>
+           </figure>
+         ))}
+       </div>
+@@ -93,7 +94,7 @@ export default function PortfolioGallery({
+             type="button"
+             onClick={loadMore}
+             disabled={isLoadingMore}
+-            className="rounded-full border border-black/15 px-6 py-3 text-sm transition hover:bg-black hover:text-white disabled:cursor-wait disabled:opacity-60 dark:border-white/20 dark:hover:bg-white dark:hover:text-black"
++            className="rounded-lg border border-black/15 px-6 py-3 text-sm transition hover:bg-black hover:text-white disabled:cursor-wait disabled:opacity-60 dark:border-white/20 dark:hover:bg-white dark:hover:text-black"
+           >
+             {isLoadingMore ? 'Memuat foto...' : 'Muat foto lainnya'}
+           </button>
+@@ -105,7 +106,7 @@ export default function PortfolioGallery({
+           role="dialog"
+           aria-modal="true"
+           aria-label="Tampilan foto portfolio"
+-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-md md:p-8"
++          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 md:p-8"
+           onClick={close}
+           onContextMenu={(event) => event.preventDefault()}
+         >
+@@ -113,13 +114,13 @@ export default function PortfolioGallery({
+             type="button"
+             onClick={close}
+             aria-label="Tutup tampilan foto"
+-            className="absolute right-4 top-4 z-10 rounded-full bg-white/10 px-4 py-2 text-2xl text-white hover:bg-white/20"
++            className="absolute right-4 top-4 z-10 rounded-lg bg-white/10 px-4 py-2 text-2xl text-white hover:bg-white/20"
+           >×</button>
+           <button
+             type="button"
+             onClick={(event) => { event.stopPropagation(); previous(); }}
+             aria-label="Foto sebelumnya"
+-            className="absolute left-2 z-10 rounded-full bg-white/10 px-4 py-3 text-3xl text-white hover:bg-white/20 md:left-6"
++            className="absolute left-2 z-10 rounded-lg bg-white/10 px-4 py-3 text-3xl text-white hover:bg-white/20 md:left-6"
+           >‹</button>
+           <div className="flex h-full w-full items-center justify-center" onClick={(event) => event.stopPropagation()}>
+             <img
+@@ -135,7 +136,7 @@ export default function PortfolioGallery({
+             type="button"
+             onClick={(event) => { event.stopPropagation(); next(); }}
+             aria-label="Foto berikutnya"
+-            className="absolute right-2 z-10 rounded-full bg-white/10 px-4 py-3 text-3xl text-white hover:bg-white/20 md:right-6"
++            className="absolute right-2 z-10 rounded-lg bg-white/10 px-4 py-3 text-3xl text-white hover:bg-white/20 md:right-6"
+           >›</button>
+           <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-white/70">
+             {activeIndex + 1} / {photos.length}
+diff --git a/components/PricelistImportPanel.tsx b/components/PricelistImportPanel.tsx
+index b1a6f05..ee3b3e5 100644
+--- a/components/PricelistImportPanel.tsx
++++ b/components/PricelistImportPanel.tsx
+@@ -80,7 +80,7 @@ export default function PricelistImportPanel({ current, onApply }: {
+   return (
+     <section className="space-y-4 rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/50 dark:bg-amber-950/10">
+       <div>
+-        <h2 className="font-semibold text-gray-900 dark:text-white">Import Pricelist dari Spreadsheet</h2>
++        <h2 className="font-medium text-gray-900 dark:text-white">Import Pricelist dari Spreadsheet</h2>
+         <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">Upload Excel (.xlsx) atau CSV, atau ambil dari Google Sheets yang sudah dibagikan sebagai viewer.</p>
+       </div>
+       <div className="grid gap-4 md:grid-cols-2">
+@@ -97,13 +97,13 @@ export default function PricelistImportPanel({ current, onApply }: {
+         </div>
+       </div>
+       <div className="rounded-lg border border-gray-200 bg-white p-3 text-xs text-gray-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-gray-400">
+-        <p className="font-semibold text-gray-800 dark:text-gray-200">Format kolom yang didukung</p>
++        <p className="font-medium text-gray-800 dark:text-gray-200">Format kolom yang didukung</p>
+         <p className="mt-1">Service, Kategori (photo/video/addon), Nama, Harga, Detail, Durasi, Lokasi, Foto, Extras, Deskripsi Service. Baris pertama wajib berisi header. Nama kolom boleh menggunakan bahasa Indonesia atau Inggris.</p>
+       </div>
+       {message && <p role="status" className="text-sm text-gray-700 dark:text-gray-300">{message}</p>}
+       {preview && <div className="space-y-3">
+         <div className="flex flex-wrap items-center justify-between gap-3">
+-          <p className="text-sm font-semibold">{preview.length} service terdeteksi · Preview</p>
++          <p className="text-sm font-medium">{preview.length} service terdeteksi · Preview</p>
+           <label className="flex items-center gap-2 text-sm">Mode impor
+             <select value={mode} onChange={event => setMode(event.target.value as 'merge' | 'replace')} className="rounded-lg border border-gray-300 bg-white p-2 dark:border-neutral-700 dark:bg-neutral-950">
+               <option value="merge">Gabungkan / perbarui yang cocok</option>
+@@ -113,13 +113,13 @@ export default function PricelistImportPanel({ current, onApply }: {
+         </div>
+         <div className="max-h-72 space-y-2 overflow-auto rounded-lg border border-gray-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+           {preview.map(service => <div key={service.id} className="border-b border-gray-100 pb-2 last:border-0 dark:border-neutral-800">
+-            <p className="font-semibold text-sm">{service.title}</p>
++            <p className="font-medium text-sm">{service.title}</p>
+             <p className="text-xs text-gray-500">{service.photoPackages.length} paket foto · {service.videoPackages.length} paket video · {service.addons.length} add-on</p>
+             {[...service.photoPackages, ...service.videoPackages, ...service.addons].slice(0, 4).map((item, index) => <p key={index} className="mt-1 text-xs text-gray-600 dark:text-gray-400">{item.name} — {item.price}</p>)}
+           </div>)}
+         </div>
+         <div className="flex flex-wrap gap-2">
+-          <button type="button" onClick={apply} className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800">Terapkan ke Form Pricelist</button>
++          <button type="button" onClick={apply} className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white hover:bg-amber-800">Terapkan ke Form Pricelist</button>
+           <button type="button" onClick={() => { setPreview(null); setMessage('Preview dibatalkan. Data pricelist tidak berubah.'); }} className="rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-neutral-700">Batal</button>
+         </div>
+       </div>}
+diff --git a/components/PublicPageAnimations.tsx b/components/PublicPageAnimations.tsx
+deleted file mode 100644
+index 410a5ea..0000000
+--- a/components/PublicPageAnimations.tsx
++++ /dev/null
+@@ -1,56 +0,0 @@
+-"use client";
+-
+-import { useEffect } from "react";
+-import { usePathname } from "next/navigation";
+-
+-const REVEAL_SELECTOR = [
+-  "h1",
+-  "h2",
+-  "h3",
+-  "p",
+-  "li",
+-  "article",
+-  "section",
+-  "form",
+-  "figure",
+-  "blockquote",
+-  "main [data-scroll-reveal]",
+-].join(",");
+-
+-export default function PublicPageAnimations() {
+-  const pathname = usePathname();
+-
+-  useEffect(() => {
+-    // Keep internal/admin screens free from public-facing motion effects.
+-    if (pathname.startsWith("/admin") || pathname.startsWith("/api")) return;
+-
+-    const elements = Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR))
+-      .filter((element) => !element.closest(".scroll-reveal"))
+-      .filter((element) => !element.closest("[data-no-scroll-animation]"));
+-
+-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+-
+-    elements.forEach((element, index) => {
+-      element.classList.add("page-scroll-reveal");
+-      element.style.setProperty("--reveal-delay", `${Math.min(index % 5, 4) * 65}ms`);
+-    });
+-
+-    const observer = new IntersectionObserver(
+-      (entries) => {
+-        entries.forEach((entry) => {
+-          if (entry.isIntersecting) {
+-            entry.target.classList.add("page-scroll-reveal-visible");
+-            observer.unobserve(entry.target);
+-          }
+-        });
+-      },
+-      { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+-    );
+-
+-    elements.forEach((element) => observer.observe(element));
+-
+-    return () => observer.disconnect();
+-  }, [pathname]);
+-
+-  return null;
+-}
+diff --git a/components/ScrollReveal.tsx b/components/ScrollReveal.tsx
+deleted file mode 100644
+index f31f5f3..0000000
+--- a/components/ScrollReveal.tsx
++++ /dev/null
+@@ -1,42 +0,0 @@
+-"use client";
+-
+-import { useEffect, useRef, useState } from "react";
+-
+-type ScrollRevealProps = {
+-  children: React.ReactNode;
+-  className?: string;
+-  delay?: number;
+-};
+-
+-export default function ScrollReveal({ children, className = "", delay = 0 }: ScrollRevealProps) {
+-  const ref = useRef<HTMLDivElement>(null);
+-  const [visible, setVisible] = useState(false);
+-
+-  useEffect(() => {
+-    const element = ref.current;
+-    if (!element) return;
+-
+-    const observer = new IntersectionObserver(
+-      ([entry]) => {
+-        if (entry.isIntersecting) {
+-          setVisible(true);
+-          observer.unobserve(entry.target);
+-        }
+-      },
+-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+-    );
+-
+-    observer.observe(element);
+-    return () => observer.disconnect();
+-  }, []);
+-
+-  return (
+-    <div
+-      ref={ref}
+-      className={`scroll-reveal ${visible ? "is-visible" : ""} ${className}`}
+-      style={{ transitionDelay: visible ? `${delay}ms` : "0ms" }}
+-    >
+-      {children}
+-    </div>
+-  );
+-}

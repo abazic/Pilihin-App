@@ -3,102 +3,103 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf9f6;
+  --foreground: #1c1b19;
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #11110f;
+  --foreground: #ededea;
   color-scheme: dark; /* scrollbar & input ikut gelap */
+}
+
+/*
+  Contact sheet: one warm paper-and-ink ramp and one amber accent.
+  The stock Tailwind palettes are pointed at these so every screen matches.
+*/
+@theme {
+  --color-stone-50: #faf9f6;
+  --color-stone-100: #f2f0eb;
+  --color-stone-200: #e5e2db;
+  --color-stone-300: #d2cec5;
+  --color-stone-400: #9c978d;
+  --color-stone-500: #6b675f;
+  --color-stone-600: #55514b;
+  --color-stone-700: #3f3c37;
+  --color-stone-800: #292825;
+  --color-stone-900: #1b1a18;
+  --color-stone-950: #11110f;
+
+  --color-gray-50: var(--color-stone-50);
+  --color-gray-100: var(--color-stone-100);
+  --color-gray-200: var(--color-stone-200);
+  --color-gray-300: var(--color-stone-300);
+  --color-gray-400: var(--color-stone-400);
+  --color-gray-500: var(--color-stone-500);
+  --color-gray-600: var(--color-stone-600);
+  --color-gray-700: var(--color-stone-700);
+  --color-gray-800: var(--color-stone-800);
+  --color-gray-900: var(--color-stone-900);
+  --color-gray-950: var(--color-stone-950);
+
+  --color-neutral-50: var(--color-stone-50);
+  --color-neutral-100: var(--color-stone-100);
+  --color-neutral-200: var(--color-stone-200);
+  --color-neutral-300: var(--color-stone-300);
+  --color-neutral-400: var(--color-stone-400);
+  --color-neutral-500: var(--color-stone-500);
+  --color-neutral-600: var(--color-stone-600);
+  --color-neutral-700: var(--color-stone-700);
+  --color-neutral-800: var(--color-stone-800);
+  --color-neutral-900: var(--color-stone-900);
+  --color-neutral-950: var(--color-stone-950);
+
+  --color-amber-50: #fbf4ec;
+  --color-amber-100: #f5e6d4;
+  --color-amber-200: #ebcfac;
+  --color-amber-300: #dfb17c;
+  --color-amber-400: #d69a5b;
+  --color-amber-500: #bd7330;
+  --color-amber-600: #a65a1c;
+  --color-amber-700: #924a12;
+  --color-amber-800: #7a3c0f;
+  --color-amber-900: #63310f;
+  --color-amber-950: #3a1c07;
+
+  --color-blue-50: var(--color-amber-50);
+  --color-blue-400: var(--color-amber-400);
+  --color-blue-600: var(--color-amber-700);
+  --color-blue-700: var(--color-amber-800);
+  --color-blue-950: var(--color-amber-950);
+
+  /* Controls 8px, cards 12px */
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-serif: var(--font-serif);
   --font-mono: var(--font-geist-mono);
 }
 
-/* Reveal content smoothly as it enters the viewport. */
-.scroll-reveal {
-  opacity: 0;
-  transform: translate3d(0, 28px, 0);
-  transition: opacity 700ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  will-change: opacity, transform;
+:focus-visible {
+  outline: 2px solid var(--color-amber-600);
+  outline-offset: 2px;
 }
 
-.scroll-reveal.is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+/* One entrance, used only on the home hero. */
+@keyframes enter {
+  from { opacity: 0; transform: translateY(8px); }
 }
 
-/* Text inside each reveal enters with a subtle upward motion and blur reduction. */
-.scroll-reveal :is(h1, h2, h3, p, span) {
-  opacity: 0;
-  filter: blur(4px);
-  transform: translate3d(0, 16px, 0);
-  transition:
-    opacity 650ms ease,
-    filter 650ms ease,
-    transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.scroll-reveal.is-visible :is(h1, h2, h3, p, span) {
-  opacity: 1;
-  filter: blur(0);
-  transform: translate3d(0, 0, 0);
-}
-
-.scroll-reveal.is-visible :is(h1, h2, h3, p, span):nth-child(2) {
-  transition-delay: 100ms;
-}
-
-.scroll-reveal.is-visible :is(h1, h2, h3, p, span):nth-child(3) {
-  transition-delay: 180ms;
-}
-
-.scroll-reveal.is-visible :is(h1, h2, h3, p, span):nth-child(4) {
-  transition-delay: 260ms;
-}
-
-/* Shared viewport reveal for all public-facing routes. */
-.page-scroll-reveal {
-  opacity: 0;
-  filter: blur(3px);
-  transform: translate3d(0, 22px, 0);
-  transition:
-    opacity 650ms ease,
-    filter 650ms ease,
-    transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
-}
-
-.page-scroll-reveal-visible {
-  opacity: 1;
-  filter: blur(0);
-  transform: translate3d(0, 0, 0);
+.enter {
+  animation: enter 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-reveal,
-  .scroll-reveal.is-visible,
-  .page-scroll-reveal,
-  .page-scroll-reveal-visible {
-    opacity: 1;
-    filter: none;
-    transform: none;
-    transition: none;
-    will-change: auto;
-  }
-
-  .scroll-reveal :is(h1, h2, h3, p, span),
-  .scroll-reveal.is-visible :is(h1, h2, h3, p, span) {
-    opacity: 1;
-    filter: none;
-    transform: none;
-    transition: none;
-  }
+  .enter { animation: none; }
 }

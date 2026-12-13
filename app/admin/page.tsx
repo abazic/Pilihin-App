@@ -8,7 +8,7 @@ import { extractFolderId } from '@/lib/gdrive';
 import { DEFAULT_WHATSAPP_NUMBER } from '@/lib/constants';
 import BroadcastModal from '@/components/BroadcastModal';
 import AppHeader from '@/components/AppHeader';
-import {
+import { Star,
   FileText, Bell, ChevronDown, User as UserIcon, Calendar,
   Link as LinkIcon, ExternalLink, Trash2, Copy, Check, Plus,
   Phone, MessageSquare, CheckCircle2, ListFilter, Megaphone,
@@ -60,10 +60,10 @@ interface PhotoSelection {
 
 // ─── Class bantu (supaya konsisten di light & dark) ───────────────────────────
 const CARD = 'bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 shadow-sm';
-const INPUT = 'w-full p-2.5 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm bg-white dark:bg-neutral-950 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none focus:border-gray-500 dark:focus:border-neutral-500 transition-all';
+const INPUT = 'w-full p-2.5 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm bg-white dark:bg-neutral-950 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none focus:border-gray-500 dark:focus:border-neutral-500 transition-colors';
 const BTN_GHOST = 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-neutral-800';
 const BTN_SECONDARY = 'bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-neutral-700';
-const TH = 'py-3 px-4 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider bg-gray-50/50 dark:bg-neutral-800/40';
+const TH = 'py-3 px-4 text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-neutral-800/40';
 
 function formatTimeAgo(dateStr: string): string {
   const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
@@ -208,20 +208,20 @@ function AdminBookingsPanel() {
     return groups;
   }, {});
   const money = (amount: number) => 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
-  const pill = (status: string) => 'rounded-full px-3 py-1 text-xs font-medium ' +
+  const pill = (status: string) => 'rounded-lg px-3 py-1 text-xs font-medium ' +
     (status === 'confirmed' ? 'bg-green-100 text-green-700' : status === 'rejected' ? 'bg-red-100 text-red-700' : status === 'completed' ? 'bg-neutral-200 text-neutral-700' : 'bg-amber-100 text-amber-800');
   return (
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="text-xs uppercase tracking-[.25em] text-amber-800 dark:text-amber-400">Admin · Reservation</p><h1 className="mt-2 font-serif text-3xl text-gray-900 dark:text-white">Photo Bookings</h1><p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Kelola permintaan booking, konfirmasi jadwal, dan status sesi.</p></div>
+        <div><h1 className="text-2xl font-medium text-gray-900 dark:text-white">Photo bookings</h1><p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Kelola permintaan booking, konfirmasi jadwal, dan status sesi.</p></div>
         <div className="flex flex-wrap gap-2"><button type="button" onClick={syncSheets} disabled={syncingSheets || busy} className={`rounded-lg px-4 py-2 text-sm ${BTN_SECONDARY} disabled:opacity-50`}>{syncingSheets ? 'Syncing...' : 'Sync Spreadsheet'}</button><button type="button" onClick={load} disabled={busy} className={`rounded-lg px-4 py-2 text-sm ${BTN_SECONDARY} disabled:opacity-50`}>{busy ? 'Memuat...' : 'Refresh'}</button></div>
       </header>
-      <div className="grid gap-3 sm:grid-cols-4">
-        {(['pending','confirmed','rejected','completed'] as const).map(status => <div key={status} className={`${CARD} rounded-xl p-4`}><p className="text-xs uppercase text-gray-500 dark:text-gray-400">{bookingStatusText[status]}</p><p className="mt-1 font-serif text-3xl">{items.filter(item => item.status === status).length}</p></div>)}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {(['pending','confirmed','rejected','completed'] as const).map(status => <div key={status} className={`${CARD} rounded-xl p-4`}><p className="text-xs text-gray-500 dark:text-gray-400">{bookingStatusText[status]}</p><p className="mt-1 text-3xl tabular-nums">{items.filter(item => item.status === status).length}</p></div>)}
       </div>
       <section className={`${CARD} rounded-2xl p-4 sm:p-5 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><h2 className="text-lg font-semibold text-gray-900 dark:text-white">Kalender Booking Terkonfirmasi</h2><p className="text-xs text-gray-500 dark:text-gray-400">Menampilkan jadwal booking dengan status Confirmed.</p></div>
+          <div><h2 className="text-lg font-medium text-gray-900 dark:text-white">Kalender Booking Terkonfirmasi</h2><p className="text-xs text-gray-500 dark:text-gray-400">Menampilkan jadwal booking dengan status Confirmed.</p></div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => setCalendarMonth(new Date(calendarYear, calendarMonthIndex - 1, 1))} className={`rounded-lg px-3 py-2 text-sm ${BTN_SECONDARY}`} aria-label="Bulan sebelumnya">‹</button>
             <span className="min-w-32 text-center text-sm font-medium text-gray-800 dark:text-gray-200">{calendarMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</span>
@@ -229,7 +229,7 @@ function AdminBookingsPanel() {
           </div>
         </div>
         <div className="grid grid-cols-7 gap-1 text-center">
-          {["Min","Sen","Sel","Rab","Kam","Jum","Sab"].map(day => <div key={day} className="py-2 text-[11px] font-semibold uppercase text-gray-400">{day}</div>)}
+          {["Min","Sen","Sel","Rab","Kam","Jum","Sab"].map(day => <div key={day} className="py-2 text-[11px] font-medium text-gray-500">{day}</div>)}
           {Array.from({ length: calendarOffset }, (_, index) => <div key={`empty-${index}`} className="min-h-16 rounded-lg bg-gray-50/60 dark:bg-neutral-950/40 sm:min-h-24" />)}
           {Array.from({ length: calendarDays }, (_, index) => {
             const day = index + 1;
@@ -240,7 +240,7 @@ function AdminBookingsPanel() {
             return <div key={dateKey} className={`min-h-16 rounded-lg border p-1 text-left sm:min-h-24 sm:p-2 ${isToday ? "border-amber-500 bg-amber-50/60 dark:bg-amber-950/20" : "border-gray-100 dark:border-neutral-800"}`}>
               <div className={`text-xs font-medium ${isToday ? "text-amber-700 dark:text-amber-400" : "text-gray-600 dark:text-gray-300"}`}>{day}</div>
               <div className="mt-1 space-y-1">
-                {dayBookings.slice(0, 2).map(booking => <div key={booking.id} title={`${booking.customer_name} · ${booking.session_time}`} className="truncate rounded bg-green-100 px-1 py-1 text-[9px] leading-tight text-green-800 dark:bg-green-950/60 dark:text-green-300 sm:text-[11px]">{booking.session_time} {booking.customer_name}</div>)}
+                {dayBookings.slice(0, 2).map(booking => <div key={booking.id} title={`${booking.customer_name} · ${booking.session_time}`} className="truncate rounded-sm bg-green-100 px-1 py-1 text-[9px] leading-tight text-green-800 dark:bg-green-950/60 dark:text-green-300 sm:text-[11px]">{booking.session_time} {booking.customer_name}</div>)}
                 {dayBookings.length > 2 && <p className="px-1 text-[9px] text-gray-500">+{dayBookings.length - 2} lainnya</p>}
               </div>
             </div>;
@@ -255,14 +255,14 @@ function AdminBookingsPanel() {
       {message && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{message}</p>}
       {busy && items.length === 0 ? <p className="py-12 text-center text-sm text-gray-500">Memuat booking...</p> : shown.length === 0 ? <p className={`${CARD} rounded-2xl border-dashed p-12 text-center text-sm text-gray-500 dark:text-gray-400`}>Belum ada booking yang cocok.</p> : <div className="space-y-4">
         {shown.map(booking => <article key={booking.id} className={`${CARD} rounded-2xl p-5`}>
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs tracking-wider text-gray-400">{booking.booking_code}</p><h2 className="mt-1 text-xl font-medium text-gray-900 dark:text-white">{booking.customer_name}</h2><p className="text-sm text-gray-500">{booking.session_date} · {booking.session_time}</p></div><span className={pill(booking.status)}>{bookingStatusText[booking.status]}</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs text-gray-500">{booking.booking_code}</p><h2 className="mt-1 text-xl font-medium text-gray-900 dark:text-white">{booking.customer_name}</h2><p className="text-sm text-gray-500">{booking.session_date} · {booking.session_time}</p></div><span className={pill(booking.status)}>{bookingStatusText[booking.status]}</span></div>
           <div className="mt-4 grid gap-2 text-sm text-gray-700 dark:text-gray-300 sm:grid-cols-2">
             <p><span className="text-gray-500">WhatsApp:</span> {booking.whatsapp}</p><p><span className="text-gray-500">Paket:</span> {booking.package_name} ({booking.participants} peserta)</p>
             <p><span className="text-gray-500">Lokasi:</span> {booking.locations?.join(' / ') || '-'}</p><p><span className="text-gray-500">Add-ons:</span> {booking.addons?.map(addon => addon.name).join(', ') || '-'}</p>
-            <p className="font-semibold">Total: {money(booking.total_price)}</p><p><span className="text-gray-500">Catatan klien:</span> {booking.notes || '-'}</p>
+            <p className="font-medium">Total: {money(booking.total_price)}</p><p><span className="text-gray-500">Catatan klien:</span> {booking.notes || '-'}</p>
           </div>
           <label className="mt-4 block text-xs text-gray-500">Catatan admin<textarea id={'admin-booking-note-' + booking.id} defaultValue={booking.admin_notes || ''} rows={2} className={`${INPUT} mt-2`} /></label>
-          <div className="mt-3 flex flex-wrap gap-2"><a href={'https://wa.me/' + booking.whatsapp.replace(/\\D/g,'')} target="_blank" rel="noopener noreferrer" className="rounded-full border border-green-700/30 px-4 py-2 text-sm text-green-700 dark:text-green-400">Chat klien ↗</a>{(['pending','confirmed','rejected','completed'] as const).map(status => <button type="button" key={status} disabled={busy} onClick={() => update(booking,status)} className="rounded-full border border-gray-300 px-3 py-2 text-xs transition hover:bg-gray-100 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800">{status === 'confirmed' ? 'Confirm' : status === 'rejected' ? 'Reject' : status === 'completed' ? 'Complete' : 'Set pending'}</button>)}<button type="button" disabled={busy || deletingId !== null} onClick={() => deleteBooking(booking)} className="rounded-full border border-red-300 px-3 py-2 text-xs text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30">{deletingId === booking.id ? 'Menghapus...' : <><Trash2 size={13} className="mr-1 inline" />Hapus</>}</button></div>
+          <div className="mt-3 flex flex-wrap gap-2"><a href={'https://wa.me/' + booking.whatsapp.replace(/\\D/g,'')} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-green-700/30 px-4 py-2 text-sm text-green-700 dark:text-green-400">Chat klien</a>{(['pending','confirmed','rejected','completed'] as const).map(status => <button type="button" key={status} disabled={busy} onClick={() => update(booking,status)} className="rounded-lg border border-gray-300 px-3 py-2 text-xs transition hover:bg-gray-100 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800">{status === 'confirmed' ? 'Confirm' : status === 'rejected' ? 'Reject' : status === 'completed' ? 'Complete' : 'Set pending'}</button>)}<button type="button" disabled={busy || deletingId !== null} onClick={() => deleteBooking(booking)} className="rounded-lg border border-red-300 px-3 py-2 text-xs text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30">{deletingId === booking.id ? 'Menghapus...' : <><Trash2 size={13} className="mr-1 inline" />Hapus</>}</button></div>
         </article>)}
       </div>}
     </section>
@@ -555,7 +555,7 @@ export default function HomePage() {
       if (!response.ok) throw new Error(result.error || 'Gagal menyimpan kontak.');
       setAdminInfo(prev => ({ ...prev, whatsapp: result.whatsapp }));
       setSocialLinks(result.socialLinks);
-      alert('Kontak berhasil diperbarui!');
+      alert('Kontak berhasil diperbarui.');
     } catch (error) {
       alert(error instanceof Error ? 'Gagal menyimpan contact: ' + error.message : 'Terjadi kesalahan saat menyimpan contact.');
     }
@@ -602,7 +602,7 @@ export default function HomePage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.clientName || !formData.gdriveUrl) { alert('Mohon isi Nama Klien dan Link Google Drive!'); return; }
+    if (!formData.clientName || !formData.gdriveUrl) { alert('Mohon isi Nama Klien dan Link Google Drive.'); return; }
     setLoading(true);
     try {
       const folderId = extractFolderId(formData.gdriveUrl);
@@ -616,14 +616,14 @@ export default function HomePage() {
       if (editingId) {
         const { error } = await supabase.from('galleries').update(payload).eq('id', editingId);
         if (error) alert('Gagal memperbarui: ' + error.message);
-        else { alert('Berhasil diperbarui!'); handleResetForm(); fetchClients(); }
+        else { alert('Berhasil diperbarui.'); handleResetForm(); fetchClients(); }
       } else {
         const { error } = await supabase.from('galleries').insert([payload]);
         if (error) alert('Gagal menyimpan: ' + error.message);
         else {
           setCreatedSlug(generatedSlug);
           await supabase.from('notifications').insert([{ title: 'Klien Baru Berhasil Dibuat', body: `Galeri untuk "${formData.clientName}" siap digunakan.`, read: false }]);
-          alert('Berhasil disimpan!'); handleResetForm(); fetchClients();
+          alert('Berhasil disimpan.'); handleResetForm(); fetchClients();
         }
       }
     } catch (err: unknown) {
@@ -653,7 +653,7 @@ export default function HomePage() {
         max_photos: client.max_photos, event_date: client.event_date, expire_date: client.expire_date, notes: client.notes
       }]);
       if (error) alert('Gagal menduplikat: ' + error.message);
-      else { alert('Berhasil diduplikat!'); fetchClients(); }
+      else { alert('Berhasil diduplikat.'); fetchClients(); }
     } catch { alert('Terjadi kesalahan.'); }
   };
 
@@ -671,7 +671,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f7f7] dark:bg-[#0f0f0f] font-sans text-gray-800 dark:text-gray-200 flex flex-col">
+    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 font-sans text-gray-800 dark:text-gray-200 flex flex-col">
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <AppHeader
@@ -702,7 +702,7 @@ export default function HomePage() {
         }
         actions={
         <>
-          <div className="flex items-center gap-4 relative">
+          <div className="flex items-center gap-0 sm:gap-4 relative">
 
           <div className="relative">
             <button type="button"
@@ -724,8 +724,8 @@ export default function HomePage() {
               <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-xl z-40 overflow-hidden">
                 <div className="p-4 border-b border-gray-100 dark:border-neutral-800 flex items-center justify-between bg-gray-50 dark:bg-neutral-800/50">
                   <div className="flex items-center gap-2">
-                    <h4 className="font-semibold text-sm text-gray-900 dark:text-white">Notifikasi</h4>
-                    {unreadNotifCount > 0 && <span className="text-[10px] bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 px-2 py-0.5 rounded-full font-bold">{unreadNotifCount} Baru</span>}
+                    <h4 className="font-medium text-sm text-gray-900 dark:text-white">Notifikasi</h4>
+                    {unreadNotifCount > 0 && <span className="text-[10px] bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 px-2 py-0.5 rounded-lg font-medium">{unreadNotifCount} Baru</span>}
                   </div>
                   {unreadNotifCount > 0 && (
                     <button onClick={markAllNotifsRead} className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
@@ -735,12 +735,12 @@ export default function HomePage() {
                 </div>
                 <div className="max-h-80 overflow-y-auto divide-y divide-gray-100 dark:divide-neutral-800">
                   {notifications.length === 0
-                    ? <p className="p-4 text-xs text-gray-400 dark:text-gray-500 text-center">Tidak ada notifikasi.</p>
+                    ? <p className="p-4 text-xs text-gray-500 dark:text-gray-400 text-center">Tidak ada notifikasi.</p>
                     : notifications.map(n => (
                       <div key={n.id} className={`p-3.5 hover:bg-gray-50 dark:hover:bg-neutral-800/60 transition-colors ${!n.read ? 'bg-blue-50/30 dark:bg-blue-950/20' : ''}`}>
                         <div className="flex justify-between items-start mb-1">
-                          <span className="text-xs font-semibold text-gray-900 dark:text-white">{n.title}</span>
-                          <span className="text-[10px] text-gray-400 dark:text-gray-500">{n.time}</span>
+                          <span className="text-xs font-medium text-gray-900 dark:text-white">{n.title}</span>
+                          <span className="text-[10px] text-gray-500 dark:text-gray-400">{n.time}</span>
                         </div>
                         <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">{n.desc}</p>
                       </div>
@@ -753,24 +753,24 @@ export default function HomePage() {
 
           <div className="relative">
             <button onClick={() => { setIsProfileOpen(!isProfileOpen); setIsNotifOpen(false); }}
-              className="flex items-center gap-3 p-1.5 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-xl transition-colors cursor-pointer">
-              <img src="https://i.pravatar.cc/150?img=33" alt="Admin" className="w-8 h-8 rounded-full border border-gray-200 dark:border-neutral-700" />
+              className="flex items-center gap-1 sm:gap-3 p-1.5 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-xl transition-colors cursor-pointer">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-300"><UserIcon size={16} /></span>
               <div className="text-left hidden sm:block">
-                <p className="text-xs font-semibold text-gray-800 dark:text-gray-100 leading-none">{adminInfo.name}</p>
+                <p className="text-xs font-medium text-gray-800 dark:text-gray-100 leading-none">{adminInfo.name}</p>
                 <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">+{adminInfo.whatsapp}</p>
               </div>
-              <ChevronDown size={14} className="text-gray-400 dark:text-gray-500" />
+              <ChevronDown size={14} className="text-gray-500 dark:text-gray-400" />
             </button>
 
             {isProfileOpen && (
               <div className="absolute right-0 mt-3 w-[min(22rem,calc(100vw-2rem))] bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-xl z-40 p-4 space-y-4 max-h-[80vh] overflow-y-auto">
                 <div className="pb-3 border-b border-gray-100 dark:border-neutral-800">
-                  <h4 className="font-semibold text-sm text-gray-900 dark:text-white">Profil Admin</h4>
+                  <h4 className="font-medium text-sm text-gray-900 dark:text-white">Profil Admin</h4>
                 </div>
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 rounded-lg"><Phone size={16} /></div>
-                    <div><p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase font-bold tracking-wider">WhatsApp Studio</p><p className="text-xs font-mono font-medium text-gray-800 dark:text-gray-200">+{adminInfo.whatsapp}</p></div>
+                    <div><p className="text-[10px] text-gray-500 dark:text-gray-400 font-medium">WhatsApp Studio</p><p className="text-xs font-mono font-medium text-gray-800 dark:text-gray-200">+{adminInfo.whatsapp}</p></div>
                   </div>
                   <a href={`https://wa.me/${adminInfo.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors"><MessageSquare size={14} /> Buka WhatsApp</a>
                   <button type="button" onClick={() => { setActiveTab('contact'); setIsProfileOpen(false); }} className={`w-full rounded-lg px-3 py-2 text-xs font-medium ${BTN_SECONDARY}`}>Kelola Kontak</button>
@@ -791,11 +791,11 @@ export default function HomePage() {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-serif text-gray-900 dark:text-white mb-1">{editingId ? 'Edit Data Klien' : 'Form Data Klien'}</h1>
+            <h1 className="text-2xl font-medium text-gray-900 dark:text-white mb-1">{editingId ? 'Edit Data Klien' : 'Form Data Klien'}</h1>
             <p className="text-gray-500 dark:text-gray-400 text-sm">{editingId ? 'Perbarui data klien dan klik simpan.' : 'Isi formulir di bawah ini untuk membuatkan link galeri pemilihan foto klien.'}</p>
           </div>
           {editingId && (
-            <button onClick={handleResetForm} className={`flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-xl shadow-sm transition-all self-start sm:self-auto border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-800`}>
+            <button onClick={handleResetForm} className={`flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-xl shadow-sm transition-colors self-start sm:self-auto border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-800`}>
               <Plus size={15} /> Buat Klien Baru
             </button>
           )}
@@ -803,7 +803,7 @@ export default function HomePage() {
 
         <form onSubmit={handleSave} className="space-y-6">
           <div className={`${CARD} p-6 rounded-2xl`}>
-            <h2 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-6"><UserIcon size={18} className="text-gray-400 dark:text-gray-500" /> Informasi Klien</h2>
+            <h2 className="flex items-center gap-2 font-medium text-gray-900 dark:text-white mb-6"><UserIcon size={18} className="text-gray-500 dark:text-gray-400" /> Informasi Klien</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">Nama Klien *</label>
@@ -824,7 +824,7 @@ export default function HomePage() {
           </div>
 
           <div className={`${CARD} p-6 rounded-2xl`}>
-            <h2 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-6"><LinkIcon size={18} className="text-gray-400 dark:text-gray-500" /> Pengaturan Galeri</h2>
+            <h2 className="flex items-center gap-2 font-medium text-gray-900 dark:text-white mb-6"><LinkIcon size={18} className="text-gray-500 dark:text-gray-400" /> Pengaturan Galeri</h2>
             <div className="mb-6">
               <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">Link Google Drive *</label>
               <div className="flex gap-2">
@@ -846,13 +846,13 @@ export default function HomePage() {
                     className="p-2.5 border border-gray-300 dark:border-neutral-700 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-neutral-800" title="Generate Ulang">🔄</button>
                 )}
               </div>
-              <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Preview: /gallery/{createdSlug}</p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Preview: /gallery/{createdSlug}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-2">
               <div>
                 <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">Maksimum Foto yang Bisa Dipilih</label>
                 <input type="number" name="maxPhotos" value={formData.maxPhotos} onChange={handleInputChange} placeholder="20" className={INPUT} />
-                <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Batas jumlah foto pilihan klien.</p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Batas jumlah foto pilihan klien.</p>
               </div>
               <div>
                 <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">Masa Berlaku Link</label>
@@ -864,16 +864,16 @@ export default function HomePage() {
                   aria-label="Masa Berlaku Link"
                   className={`${INPUT} py-2.5`}
                 />
-                <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Tanggal akses galeri ditutup.</p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Tanggal akses galeri ditutup.</p>
               </div>
             </div>
           </div>
 
           <div className={`${CARD} p-6 rounded-2xl`}>
-            <h2 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-4"><FileText size={18} className="text-gray-400 dark:text-gray-500" /> Catatan <span className="text-gray-400 dark:text-gray-500 font-normal text-sm">(Opsional)</span></h2>
+            <h2 className="flex items-center gap-2 font-medium text-gray-900 dark:text-white mb-4"><FileText size={18} className="text-gray-500 dark:text-gray-400" /> Catatan <span className="text-gray-500 dark:text-gray-400 font-normal text-sm">(Opsional)</span></h2>
             <textarea name="notes" value={formData.notes} onChange={handleInputChange} maxLength={500} placeholder="Contoh: Mohon pilih foto terbaik dan hindari foto blur." rows={4}
               className={`${INPUT} p-3 resize-none text-gray-700 dark:text-gray-200`} />
-            <div className="text-right text-[11px] text-gray-400 dark:text-gray-500 mt-1">{formData.notes.length}/500</div>
+            <div className="text-right text-[11px] text-gray-500 dark:text-gray-400 mt-1">{formData.notes.length}/500</div>
           </div>
 
           <div className="flex items-center justify-between pt-2">
@@ -893,16 +893,16 @@ export default function HomePage() {
         <section className={`${CARD} rounded-2xl p-6 sm:p-8 space-y-6`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-neutral-800 pb-5">
             <div>
-              <h2 className="text-xl font-serif text-gray-900 dark:text-white flex items-center gap-2"><ListFilter size={20} className="text-gray-500 dark:text-gray-400" /> Ringkasan Klien & Link Galeri</h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Klik <span className="font-semibold text-gray-700 dark:text-gray-200">Edit</span> untuk memperbarui informasi klien.</p>
+              <h2 className="text-xl text-gray-900 dark:text-white flex items-center gap-2"><ListFilter size={20} className="text-gray-500 dark:text-gray-400" /> Ringkasan Klien & Link Galeri</h2>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Klik <span className="font-medium text-gray-700 dark:text-gray-200">Edit</span> untuk memperbarui informasi klien.</p>
             </div>
             <button onClick={fetchClients} className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-colors self-start sm:self-auto ${BTN_SECONDARY}`}>Refresh Daftar</button>
           </div>
 
           {fetchingClients ? (
-            <div className="text-center py-12 text-sm text-gray-400 dark:text-gray-500">Memuat data klien...</div>
+            <div className="text-center py-12 text-sm text-gray-500 dark:text-gray-400">Memuat data klien...</div>
           ) : clientsList.length === 0 ? (
-            <div className="text-center py-12 text-sm text-gray-400 dark:text-gray-500">Belum ada data klien.</div>
+            <div className="text-center py-12 text-sm text-gray-500 dark:text-gray-400">Belum ada data klien.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[700px]">
@@ -948,7 +948,7 @@ export default function HomePage() {
         <section className={`${CARD} rounded-2xl p-6 sm:p-8 space-y-6`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-neutral-800 pb-5">
             <div>
-              <h2 className="text-xl font-serif text-gray-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-xl text-gray-900 dark:text-white flex items-center gap-2">
                 <Image size={20} className="text-gray-500 dark:text-gray-400" /> Pilihan Foto Klien
               </h2>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -961,9 +961,9 @@ export default function HomePage() {
           </div>
 
                     {fetchingSelections ? (
-            <div className="text-center py-12 text-sm text-gray-400 dark:text-gray-500">Memuat pilihan foto...</div>
+            <div className="text-center py-12 text-sm text-gray-500 dark:text-gray-400">Memuat pilihan foto...</div>
           ) : selections.length === 0 ? (
-            <div className="text-center py-12 text-sm text-gray-400 dark:text-gray-500">
+            <div className="text-center py-12 text-sm text-gray-500 dark:text-gray-400">
               Belum ada klien yang mengirimkan pilihan foto.
             </div>
           ) : (
@@ -985,24 +985,24 @@ export default function HomePage() {
                       <tr className="hover:bg-gray-50/80 dark:hover:bg-neutral-800/50 transition-colors">
                         <td className="py-3.5 px-4 font-medium text-gray-900 dark:text-white">
                           <div>{sel.galleries?.client_name ?? sel.slug}</div>
-                          <div className="text-[11px] font-mono text-gray-400 dark:text-gray-500">/gallery/{sel.slug}</div>
+                          <div className="text-[11px] font-mono text-gray-500 dark:text-gray-400">/gallery/{sel.slug}</div>
                         </td>
 
                         <td className="py-3.5 px-4">
-                          <span className="font-semibold text-gray-900 dark:text-white">{sel.selected_photos.length}</span>
+                          <span className="font-medium text-gray-900 dark:text-white">{sel.selected_photos.length}</span>
                           {sel.galleries?.max_photos && (
-                            <span className="text-gray-400 dark:text-gray-500"> / {sel.galleries.max_photos}</span>
+                            <span className="text-gray-500 dark:text-gray-400"> / {sel.galleries.max_photos}</span>
                           )}
-                          <span className="text-gray-400 dark:text-gray-500 text-xs ml-1">foto</span>
+                          <span className="text-gray-500 dark:text-gray-400 text-xs ml-1">foto</span>
                         </td>
 
                         <td className="py-3.5 px-4">
                           {sel.is_locked ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-900 rounded-full text-[11px] font-semibold">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-900 rounded-full text-[11px] font-medium">
                               <Lock size={10} /> Terkunci
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 dark:bg-neutral-800 text-gray-500 dark:text-gray-400 rounded-full text-[11px] font-semibold">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 dark:bg-neutral-800 text-gray-500 dark:text-gray-400 rounded-full text-[11px] font-medium">
                               Belum Dikunci
                             </span>
                           )}
@@ -1011,15 +1011,15 @@ export default function HomePage() {
                         <td className="py-3.5 px-4">
                           {sel.sent_via_wa ? (
                             <div>
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900 rounded-full text-[11px] font-semibold">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900 rounded-full text-[11px] font-medium">
                                 <Send size={10} /> Sudah Dikirim
                               </span>
                               {sel.sent_at && (
-                                <div className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 ml-1">{formatTimeAgo(sel.sent_at)}</div>
+                                <div className="text-[10px] text-gray-500 dark:text-gray-400 mt-1 ml-1">{formatTimeAgo(sel.sent_at)}</div>
                               )}
                             </div>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 dark:bg-neutral-800 text-gray-400 dark:text-gray-500 rounded-full text-[11px]">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 dark:bg-neutral-800 text-gray-500 dark:text-gray-400 rounded-full text-[11px]">
                               Belum Dikirim
                             </span>
                           )}
@@ -1047,7 +1047,7 @@ export default function HomePage() {
                               title="Salin teks pilihan"
                             >
                               {copiedSelId === sel.id
-                                ? <><Check size={12} className="text-emerald-600 dark:text-emerald-400" /> Tersalin!</>
+                                ? <><Check size={12} className="text-emerald-600 dark:text-emerald-400" /> Tersalin</>
                                 : <><Copy size={12} /> Salin</>
                               }
                             </button>
@@ -1059,7 +1059,7 @@ export default function HomePage() {
                         <tr>
                           <td colSpan={6} className="px-4 pb-5 pt-1 bg-gray-50/60 dark:bg-neutral-950/60">
                             {sel.selected_photos.length === 0 ? (
-                              <p className="text-xs text-gray-400 dark:text-gray-500 py-3">Belum ada foto dipilih.</p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400 py-3">Belum ada foto dipilih.</p>
                             ) : (
                               <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2 mt-2">
                                 {sel.selected_photos.map((photo, idx) => (
@@ -1068,7 +1068,7 @@ export default function HomePage() {
                                       src={photo.url}
                                       alt={photo.name}
                                       loading="lazy"
-                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                                      className="w-full h-full object-cover transition-transform duration-200"
                                     />
                                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-end">
                                       <p className="text-white text-[9px] font-medium px-1.5 py-1 w-full truncate opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1096,12 +1096,12 @@ export default function HomePage() {
         {activeTab === 'contact' && (
           <section className={`${CARD} rounded-2xl p-6 sm:p-8 space-y-6`}>
             <div>
-              <h1 className="text-3xl font-serif text-gray-900 dark:text-white">Edit Contact</h1>
+              <h1 className="text-2xl font-medium text-gray-900 dark:text-white">Edit Contact</h1>
               <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Kelola nomor WhatsApp admin dan tautan social media yang tampil di bagian Contact website.</p>
             </div>
             <div className="max-w-2xl space-y-5">
               <div className="rounded-xl border border-gray-200 p-4 dark:border-neutral-800">
-                <h2 className="mb-3 font-semibold text-gray-900 dark:text-white">WhatsApp Admin</h2>
+                <h2 className="mb-3 font-medium text-gray-900 dark:text-white">WhatsApp Admin</h2>
                 <label className="block text-sm text-gray-700 dark:text-gray-300">Nomor WhatsApp (kode negara, tanpa tanda +)
                   <input type="tel" value={adminInfo.whatsapp} onChange={e => setAdminInfo(prev => ({ ...prev, whatsapp: e.target.value }))} placeholder="6281234567890" className={`${INPUT} mt-2`} />
                 </label>
@@ -1109,7 +1109,7 @@ export default function HomePage() {
               </div>
               <div className="rounded-xl border border-gray-200 p-4 dark:border-neutral-800 space-y-3">
                 <div className="flex items-center justify-between gap-3">
-                  <div><h2 className="font-semibold text-gray-900 dark:text-white">Social Media</h2><p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Isi nama akun yang akan ditampilkan dan URL profil. Ikon akan dikenali otomatis dari URL.</p></div>
+                  <div><h2 className="font-medium text-gray-900 dark:text-white">Social Media</h2><p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Isi nama akun yang akan ditampilkan dan URL profil. Ikon akan dikenali otomatis dari URL.</p></div>
                   <button type="button" onClick={() => setSocialLinks(prev => [...prev, { platform: '', url: '' }])} className={`rounded-lg px-3 py-2 text-xs ${BTN_SECONDARY}`}><Plus size={13} className="mr-1 inline" />Tambah</button>
                 </div>
                 {socialLinks.map((item, index) => (
@@ -1119,11 +1119,11 @@ export default function HomePage() {
                     <button type="button" onClick={() => setSocialLinks(prev => prev.filter((_, i) => i !== index))} className="rounded-lg px-3 py-2 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30">Hapus</button>
                   </div>
                 ))}
-                {socialLinks.length === 0 && <p className="rounded-lg border border-dashed border-gray-300 p-4 text-center text-sm text-gray-400 dark:border-neutral-700">Belum ada akun social media. Klik Tambah untuk menambahkan.</p>}
+                {socialLinks.length === 0 && <p className="rounded-lg border border-dashed border-gray-300 p-4 text-center text-sm text-gray-500 dark:border-neutral-700">Belum ada akun social media. Klik Tambah untuk menambahkan.</p>}
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <button type="button" onClick={handleSaveAdminProfile} className="rounded-xl bg-gray-900 px-6 py-3 text-sm font-semibold text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900">Simpan Contact</button>
-                <a href={`https://wa.me/${adminInfo.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className={`rounded-xl px-5 py-3 text-sm ${BTN_SECONDARY}`}>Tes WhatsApp ↗</a>
+                <button type="button" onClick={handleSaveAdminProfile} className="rounded-xl bg-gray-900 px-6 py-3 text-sm font-medium text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900">Simpan Contact</button>
+                <a href={`https://wa.me/${adminInfo.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className={`rounded-xl px-5 py-3 text-sm ${BTN_SECONDARY}`}>Tes WhatsApp</a>
               </div>
             </div>
           </section>
@@ -1133,10 +1133,10 @@ export default function HomePage() {
           <section className={`${CARD} rounded-2xl p-6 sm:p-8 space-y-6`}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h1 className="text-3xl font-serif text-gray-900 dark:text-white">Pricelist dari Google Sheets</h1>
+                <h1 className="text-2xl font-medium text-gray-900 dark:text-white">Pricelist dari Google Sheets</h1>
                 <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Dashboard hanya menampilkan data. Untuk mengubah paket, harga, atau add-ons, edit spreadsheet sumber.</p>
               </div>
-              <Link href="/pricelist" target="_blank" className={`${BTN_SECONDARY} rounded-lg px-4 py-2 text-sm`}>Preview halaman ↗</Link>
+              <Link href="/pricelist" target="_blank" className={`${BTN_SECONDARY} rounded-lg px-4 py-2 text-sm`}>Preview halaman</Link>
             </div>
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
               Sumber data aktif: Google Sheets · Mode baca-saja
@@ -1144,21 +1144,21 @@ export default function HomePage() {
             {(pricelist.services || []).map((service, index) => (
               <article key={service.id} className="space-y-4 rounded-xl border border-gray-200 p-4 dark:border-neutral-800">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">SERVICE {index + 1}</p>
-                  <h2 className="mt-1 text-xl font-semibold text-gray-900 dark:text-white">{service.title}</h2>
+                  <p className="text-xs font-medium text-gray-500">Service {index + 1}</p>
+                  <h2 className="mt-1 text-xl font-medium text-gray-900 dark:text-white">{service.title}</h2>
                   {service.description && <p className="mt-1 text-sm text-gray-500">{service.description}</p>}
                 </div>
                 <HeaderImagePreview key={service.headerImageUrl} url={service.headerImageUrl} title={service.title} />
                 {([['photoPackages', 'Photo Packages'], ['videoPackages', 'Video Packages']] as const).map(([field, heading]) => (
                   <div key={field}>
-                    <h3 className="mb-2 font-semibold text-gray-800 dark:text-gray-200">{heading}</h3>
+                    <h3 className="mb-2 font-medium text-gray-800 dark:text-gray-200">{heading}</h3>
                     {(service[field] || []).length ? (
                       <div className="grid gap-3 sm:grid-cols-2">
                         {service[field].map((item, itemIndex) => (
                           <div key={itemIndex} className="rounded-lg bg-gray-50 p-3 dark:bg-neutral-950">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
                               <span className="font-medium">{item.name}</span>
-                              <span className="font-semibold">{item.price}</span>
+                              <span className="font-medium">{item.price}</span>
                             </div>
                             {[item.detail, item.duration, item.locations, item.photos, item.extras].filter(Boolean).map((value, valueIndex) => (
                               <p key={valueIndex} className="mt-1 text-xs text-gray-500 dark:text-gray-400">{value}</p>
@@ -1166,20 +1166,20 @@ export default function HomePage() {
                           </div>
                         ))}
                       </div>
-                    ) : <p className="text-sm text-gray-400">Belum ada data.</p>}
+                    ) : <p className="text-sm text-gray-500">Belum ada data.</p>}
                   </div>
                 ))}
                 <div>
-                  <h3 className="mb-2 font-semibold text-gray-800 dark:text-gray-200">Add-ons</h3>
+                  <h3 className="mb-2 font-medium text-gray-800 dark:text-gray-200">Add-ons</h3>
                   {(service.addons || []).length ? (
                     <div className="grid gap-2 sm:grid-cols-2">
                       {service.addons.map((item, itemIndex) => (
                         <div key={itemIndex} className="flex justify-between gap-3 rounded-lg bg-gray-50 p-3 text-sm dark:bg-neutral-950">
-                          <span>{item.name}</span><span className="font-semibold">{item.price}</span>
+                          <span>{item.name}</span><span className="font-medium">{item.price}</span>
                         </div>
                       ))}
                     </div>
-                  ) : <p className="text-sm text-gray-400">Belum ada data add-ons dari spreadsheet.</p>}
+                  ) : <p className="text-sm text-gray-500">Belum ada data add-ons dari spreadsheet.</p>}
                 </div>
               </article>
             ))}
@@ -1192,14 +1192,14 @@ export default function HomePage() {
           <section className={`${CARD} rounded-2xl p-6 sm:p-8 space-y-8`}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h1 className="text-3xl font-serif text-gray-900 dark:text-white mb-2">Edit Portofolio</h1>
+                <h1 className="text-2xl font-medium text-gray-900 dark:text-white mb-2">Edit Portofolio</h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">Buat satu kategori untuk setiap jenis layanan. Setiap kategori memiliki judul, folder Google Drive, dan halaman galeri publik sendiri.</p>
               </div>
-              <Link href="/pricelist" target="_blank" className={`rounded-lg px-4 py-2 text-sm ${BTN_SECONDARY}`}>Lihat Pricelist ↗</Link>
+              <Link href="/pricelist" target="_blank" className={`rounded-lg px-4 py-2 text-sm ${BTN_SECONDARY}`}>Lihat Pricelist</Link>
             </div>
 
             <form onSubmit={savePortfolioCategory} className="space-y-4 rounded-xl border border-gray-200 dark:border-neutral-800 p-4 sm:p-5">
-              <h2 className="font-semibold text-gray-900 dark:text-white">{editingPortfolioSlug ? 'Edit Kategori Portofolio' : 'Tambah Kategori Portofolio'}</h2>
+              <h2 className="font-medium text-gray-900 dark:text-white">{editingPortfolioSlug ? 'Edit Kategori Portofolio' : 'Tambah Kategori Portofolio'}</h2>
               <div>
                 <label className="mb-2 block text-sm text-gray-700 dark:text-gray-300">Nama / Judul Portofolio</label>
                 <input value={portfolioTitle} onChange={e => setPortfolioTitle(e.target.value)} placeholder="Contoh: Graduation Sessions" className={INPUT} required />
@@ -1209,8 +1209,8 @@ export default function HomePage() {
                 <input value={portfolioFolderUrl} onChange={e => setPortfolioFolderUrl(e.target.value)} placeholder="https://drive.google.com/drive/folders/..." className={INPUT} required />
               </div>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={fetchPortfolioPhotos} disabled={portfolioLoading || !portfolioFolderUrl.trim()} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${BTN_SECONDARY} disabled:opacity-50`}>{portfolioLoading ? 'Memuat foto...' : 'Preview Folder'}</button>
-                <button type="submit" disabled={portfolioSaving} className="rounded-xl bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-gray-700 disabled:opacity-50 dark:bg-white dark:text-gray-900">{portfolioSaving ? 'Menyimpan...' : editingPortfolioSlug ? 'Simpan Perubahan' : 'Tambah Portofolio'}</button>
+                <button type="button" onClick={fetchPortfolioPhotos} disabled={portfolioLoading || !portfolioFolderUrl.trim()} className={`rounded-xl px-4 py-2.5 text-sm font-medium ${BTN_SECONDARY} disabled:opacity-50`}>{portfolioLoading ? 'Memuat foto...' : 'Preview Folder'}</button>
+                <button type="submit" disabled={portfolioSaving} className="rounded-xl bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50 dark:bg-white dark:text-gray-900">{portfolioSaving ? 'Menyimpan...' : editingPortfolioSlug ? 'Simpan Perubahan' : 'Tambah Portofolio'}</button>
                 {editingPortfolioSlug && <button type="button" onClick={() => { setEditingPortfolioSlug(null); setPortfolioTitle(''); setPortfolioFolderUrl(''); setPortfolioPhotos([]); setPortfolioMessage(''); }} className={`rounded-xl px-4 py-2.5 text-sm ${BTN_SECONDARY}`}>Batal Edit</button>}
               </div>
               {portfolioMessage && <p className="text-sm text-gray-600 dark:text-gray-300">{portfolioMessage}</p>}
@@ -1225,12 +1225,12 @@ export default function HomePage() {
             </form>
 
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold text-gray-900 dark:text-white">Daftar Kategori</h2><span className="text-xs text-gray-500 dark:text-gray-400">Urutan pertama tampil sebagai unggulan</span></div>
+              <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-medium text-gray-900 dark:text-white">Daftar Kategori</h2><span className="text-xs text-gray-500 dark:text-gray-400">Urutan pertama tampil sebagai unggulan</span></div>
               {portfolioCategories.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-gray-300 dark:border-neutral-700 p-6 text-center text-sm text-gray-500 dark:text-gray-400">Belum ada kategori. Tambahkan kategori pertama melalui formulir di atas.</p>
               ) : portfolioCategories.map((category, index) => (
                 <div key={category.slug} className="flex flex-col gap-3 rounded-xl border border-gray-200 dark:border-neutral-800 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0"><p className="font-medium text-gray-900 dark:text-white">{index === 0 ? '★ ' : ''}{category.title}</p><p className="mt-1 truncate text-xs text-gray-500 dark:text-gray-400">/portfolio/{category.slug}</p></div>
+                  <div className="min-w-0"><p className="font-medium text-gray-900 dark:text-white">{index === 0 && <Star size={14} className="mr-1 inline fill-current text-amber-700" />}{category.title}</p><p className="mt-1 truncate text-xs text-gray-500 dark:text-gray-400">/portfolio/{category.slug}</p></div>
                   <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={() => movePortfolioCategory(index, -1)} disabled={index === 0 || portfolioSaving} className={`rounded-lg px-3 py-2 text-xs ${BTN_SECONDARY} disabled:opacity-40`}>Naik</button>
                     <button type="button" onClick={() => movePortfolioCategory(index, 1)} disabled={index === portfolioCategories.length - 1 || portfolioSaving} className={`rounded-lg px-3 py-2 text-xs ${BTN_SECONDARY} disabled:opacity-40`}>Turun</button>

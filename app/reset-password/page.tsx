@@ -160,8 +160,8 @@ function ResetPasswordForm() {
 
   if (status === 'validating') {
     return (
-      <div className="min-h-screen bg-[#f7f7f7] flex items-center justify-center p-6">
-        <p className="text-sm text-gray-500 animate-pulse">
+      <div className="min-h-screen bg-stone-50 flex items-center justify-center p-6">
+        <p className="text-sm text-gray-500">
           Memvalidasi akses keamanan...
         </p>
       </div>
@@ -170,7 +170,7 @@ function ResetPasswordForm() {
 
   if (status === 'invalid') {
     return (
-      <div className="min-h-screen bg-[#f7f7f7] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-stone-50 flex items-center justify-center p-6">
         <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
           <div className="text-center mb-6">
             <h1 className="text-xl font-medium text-gray-800">
@@ -194,7 +194,7 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f7f7] flex items-center justify-center p-6">
+    <div className="min-h-screen bg-stone-50 flex items-center justify-center p-6">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
         <div className="text-center mb-8">
           <h1 className="text-xl font-medium text-gray-800">
@@ -234,7 +234,7 @@ function ResetPasswordForm() {
   required
   minLength={6}
   autoComplete="new-password"
-  className="w-full p-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-all"
+  className="w-full p-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-colors"
   placeholder="Minimal 6 karakter"
   disabled={loading || status === 'success'}
 />
@@ -252,7 +252,7 @@ function ResetPasswordForm() {
   required
   minLength={6}
   autoComplete="new-password"
-  className="w-full p-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-all"
+  className="w-full p-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-colors"
   placeholder="Ulangi password baru"
   disabled={loading || status === 'success'}
 />
@@ -285,8 +285,8 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#f7f7f7] flex items-center justify-center p-6">
-          <p className="text-sm text-gray-500 animate-pulse">
+        <div className="min-h-screen bg-stone-50 flex items-center justify-center p-6">
+          <p className="text-sm text-gray-500">
             Memuat halaman...
           </p>
         </div>

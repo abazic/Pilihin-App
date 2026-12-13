@@ -90,16 +90,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f7f7] dark:bg-[#11110f]">
+    <div className="min-h-screen bg-stone-50 dark:bg-stone-950">
       <AppHeader />
       <main className="flex min-h-[calc(100vh-5rem)] items-center justify-center p-6">
       <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
         
         {/* Logo & Judul */}
         <div className="text-center mb-8">
-          <div className="flex flex-col items-center mb-4">
-            <span className="font-serif italic text-3xl font-bold tracking-tight text-gray-900 dark:text-white">inStories creative</span>
-          </div>
           <h1 className="text-xl font-medium text-gray-800 dark:text-gray-100">
             {isResetMode ? 'Reset Password' : 'Login Admin'}
           </h1>
@@ -133,7 +130,7 @@ export default function LoginPage() {
   onChange={(e) => setEmail(e.target.value)}
   placeholder="admin@pilihin-app.com"
   required
-  className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-all"
+  className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-colors"
 />
             </div>
 
@@ -172,7 +169,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@pilihin-app.com"
                 required
-              className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-all"              />
+              className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-colors"              />
             </div>
             
             <div>
@@ -196,7 +193,7 @@ export default function LoginPage() {
   onChange={(e) => setPassword(e.target.value)}
   placeholder="••••••••"
   required
-  className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-all"
+  className="w-full p-3 border border-gray-300 dark:border-neutral-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-neutral-950 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-neutral-700 focus:border-gray-500 dark:focus:border-neutral-500 outline-none transition-colors"
 />
             </div>
 

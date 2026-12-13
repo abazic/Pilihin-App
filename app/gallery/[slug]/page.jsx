@@ -36,7 +36,7 @@ export default async function GalleryPage({ params }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4 text-center">
         <div className="max-w-md bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Akses Galeri Telah Berakhir</h1>
+          <h1 className="text-2xl font-medium text-gray-900 mb-2">Akses Galeri Telah Berakhir</h1>
           <p className="text-gray-600 text-sm mb-6">
             Masa aktif galeri foto untuk <strong>{client.client_name}</strong> telah habis. Silakan hubungi admin untuk memperpanjang masa akses.
           </p>

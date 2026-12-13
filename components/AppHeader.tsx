@@ -50,27 +50,25 @@ export default function AppHeader({ navigation, actions }: AppHeaderProps) {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full px-4 transition-all duration-300 sm:px-6 ${
+      className={`sticky top-0 z-50 w-full border-b px-4 transition-colors duration-200 sm:px-6 ${
         isScrolled
-          ? 'border-b border-black/5 bg-[#faf9f6]/65 shadow-sm backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-[#11110f]/65'
-          : 'bg-gradient-to-b from-[#faf9f6]/90 via-[#faf9f6]/55 to-transparent backdrop-blur-[2px] dark:from-[#11110f]/90 dark:via-[#11110f]/55 dark:to-transparent'
+          ? 'border-stone-900/10 bg-stone-50 dark:border-white/10 dark:bg-stone-950'
+          : 'border-transparent'
       }`}
     >
       <div className="relative mx-auto max-w-7xl">
-        <div className="flex min-h-[4.5rem] items-center justify-between gap-3">
+        <div className="flex min-h-16 items-center justify-between gap-3">
           <Link href="/" className="flex w-fit shrink-0 items-center gap-2 leading-tight">
-            <img src="/instories.svg" alt="Logo inStories creative" className="h-10 w-7 shrink-0 object-contain transition-[filter] duration-200 dark:invert" />
-            <span className="flex flex-col">
-              <span className="font-raleway text-xl not-italic tracking-tight text-gray-900 dark:text-white sm:text-2xl">in<span className="font-bold not-italic">Stories</span> <span className="text-gray-900 dark:text-white">creative</span></span>
-            </span>
+            <img src="/instories.svg" alt="Logo inStories creative" className="h-10 w-7 shrink-0 object-contain dark:invert" />
+            <span className="font-raleway text-xl tracking-tight text-stone-900 dark:text-white">in<span className="font-bold">Stories</span> creative</span>
           </Link>
-          <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-3">
+          <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
             {actions}
             <ThemeToggle />
           </div>
         </div>
         {navigation && (
-          <nav className="flex min-h-11 w-full items-center justify-start gap-2 overflow-x-auto px-1 py-2 text-xs whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 sm:gap-3 sm:text-sm md:absolute md:left-1/2 md:top-1/2 md:min-h-0 md:w-auto md:justify-center md:-translate-x-1/2 md:-translate-y-1/2 md:px-0 md:py-0 [&>a]:rounded-full [&>a]:border [&>a]:border-black/10 [&>a]:bg-black/[0.035] [&>a]:px-3 [&>a]:py-2 [&>a]:transition-all [&>a:hover]:border-amber-700/25 [&>a:hover]:bg-amber-700/10 dark:[&>a]:border-white/10 dark:[&>a]:bg-white/[0.06] dark:[&>a:hover]:bg-white/10 [&>span]:rounded-full [&>span]:border [&>span]:border-amber-700/30 [&>span]:bg-amber-700/15 [&>span]:px-3 [&>span]:py-2 [&>span]:font-medium [&>span]:text-amber-800 dark:[&>span]:border-amber-400/25 dark:[&>span]:bg-amber-400/10 dark:[&>span]:text-amber-300 [&>button]:rounded-full [&>button]:border [&>button]:border-black/10 [&>button]:bg-black/[0.035] [&>button]:px-3 [&>button]:py-2 [&>button]:transition-all [&>button:hover]:border-amber-700/25 [&>button:hover]:bg-amber-700/10 dark:[&>button]:border-white/10 dark:[&>button]:bg-white/[0.06] dark:[&>button:hover]:bg-white/10 [&>a[data-active=true]]:border-amber-700/30 [&>a[data-active=true]]:bg-amber-700/15 [&>a[data-active=true]]:font-medium [&>a[data-active=true]]:text-amber-800 dark:[&>a[data-active=true]]:border-amber-400/25 dark:[&>a[data-active=true]]:bg-amber-400/10 dark:[&>a[data-active=true]]:text-amber-300">
+          <nav className="flex w-full items-center justify-between overflow-x-auto pb-2 text-[13px] whitespace-nowrap text-stone-600 [scrollbar-width:none] dark:text-stone-400 md:absolute md:left-1/2 md:top-1/2 md:w-auto md:-translate-x-1/2 md:-translate-y-1/2 md:justify-center md:gap-1 md:pb-0 md:text-sm [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 [&>*]:rounded-lg [&>*]:px-1.5 [&>*]:py-2 [&>*]:text-inherit! [&>*]:transition-colors md:[&>*]:px-3 [&>*:hover]:bg-stone-900/5 dark:[&>*:hover]:bg-white/10 [&>[aria-current=page]]:bg-stone-900/8 [&>[aria-current=page]]:text-stone-900! dark:[&>[aria-current=page]]:bg-white/10 dark:[&>[aria-current=page]]:text-white! [&>a[data-active=true]]:bg-stone-900/8 [&>a[data-active=true]]:text-stone-900! dark:[&>a[data-active=true]]:bg-white/10 dark:[&>a[data-active=true]]:text-white!">
             {navigation}
           </nav>
         )}

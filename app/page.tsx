@@ -8,7 +8,6 @@ import { getPhotosPageFromGDrive } from '@/lib/gdrive';
 import HeroSlideshow from '@/components/HeroSlideshow';
 import PortfolioImage from '@/components/PortfolioImage';
 import { Globe } from 'lucide-react';
-import ScrollReveal from '@/components/ScrollReveal';
 export default async function HomePage() {
   const supabase = await createClient();
 
@@ -23,7 +22,11 @@ const whatsappNumber = (
 ).replace(/\D/g, '');
 
 const whatsappUrl = `https://wa.me/${whatsappNumber}`;
-const pricelistSource = await getGoogleSheetsPricelist();
+// The sheet being unreachable must not take the whole home page down.
+const pricelistSource = await getGoogleSheetsPricelist().catch((error) => {
+  console.error('Pricelist unavailable:', error);
+  return { services: [] };
+});
 const normalizedPricelist = pricelistSource.services;
   const whatsappMessage = encodeURIComponent(
   'Halo inStories creative, saya ingin bertanya tentang layanan fotografi.'
@@ -81,7 +84,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
     ? portfolioHeroPhotos.map((photo) => photo.url.replace(/=s\d+/, '=s900'))
     : ['https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&h=1600&q=85'];
   return (
-    <main className="min-h-screen bg-[#faf9f6] text-[#1c1c1c] transition-colors duration-300 dark:bg-[#11110f] dark:text-stone-100">
+    <main className="min-h-screen bg-stone-50 text-stone-900 transition-colors duration-300 dark:bg-stone-950 dark:text-stone-100">
       <AppHeader
         navigation={
           <>
@@ -94,91 +97,62 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
           </>
         }
         actions={
-          <a href="/admin" className="rounded-full bg-black px-5 py-2 text-sm text-white transition hover:bg-neutral-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white">Dashboard</a>
+          <a href="/admin" className="rounded-lg px-3 py-2 text-sm text-stone-600 transition-colors hover:bg-stone-900/5 dark:text-stone-300 dark:hover:bg-white/10">Dashboard</a>
         }
       />
 
-      <section className="relative isolate mx-auto -mt-[8.25rem] max-w-7xl overflow-hidden px-6 pt-[calc(4rem+8.25rem)] pb-16 md:min-h-[720px] md:pt-[calc(6rem+8.25rem)] md:pb-24">
-        <div className="absolute inset-y-0 right-0 w-full md:w-[72%]">
-          <div className="absolute inset-0">
-            <HeroSlideshow images={heroPhotos} interval={12000} />
+      <section className="enter mx-auto grid max-w-7xl items-center gap-10 px-6 pb-16 pt-8 md:min-h-[calc(100svh-4rem)] md:grid-cols-[1.1fr_1fr] md:gap-16 md:py-12">
+        <div>
+          <p className="text-sm text-amber-800 dark:text-amber-400">Photography & visual storytelling</p>
+          <h1 className="mt-4 text-4xl font-medium leading-[1.1] tracking-tight text-balance md:text-6xl">
+            Every story deserves to be remembered
+          </h1>
+          <p className="mt-6 max-w-md text-base leading-7 text-stone-600 dark:text-stone-300">
+            Mengabadikan momen berharga menjadi cerita visual yang dapat kamu kenang selamanya.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/booking" className="rounded-lg bg-amber-700 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-amber-800">Book a session</Link>
+            <a href="#portfolio" className="rounded-lg border border-stone-900/15 px-6 py-3 text-sm font-medium transition-colors hover:bg-stone-900/5 dark:border-white/15 dark:hover:bg-white/5">Explore portfolio</a>
           </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#faf9f6] via-[#faf9f6]/75 to-transparent dark:from-[#11110f] dark:via-[#11110f]/65" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#faf9f6] via-transparent to-[#faf9f6]/25 dark:from-[#11110f] dark:via-transparent dark:to-[#11110f]/20" />
-          <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#faf9f6] to-transparent dark:from-[#11110f]" />
         </div>
-
-        <div className="relative z-10 flex min-h-[520px] items-center md:min-h-[570px]">
-          <ScrollReveal className="w-full">
-          <div className="max-w-2xl md:w-[62%]">
-            <p className="mb-6 text-xs uppercase tracking-[0.3em] text-amber-800 dark:text-amber-400">
-              Photography & Visual Storytelling
-            </p>
-
-            <h1 className="text-5xl font-medium leading-[1.1] tracking-tight md:text-7xl">
-              Every story deserves to be{" "}
-              <span className="text-neutral-400 dark:text-neutral-500">remembered.</span>
-            </h1>
-
-            <p className="mt-8 max-w-md text-base leading-7 text-neutral-600 dark:text-neutral-300">
-              Mengabadikan momen berharga menjadi cerita visual
-              yang dapat kamu kenang selamanya.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3"><Link href="/booking" className="inline-block rounded-full bg-amber-700 px-7 py-4 text-sm text-white transition hover:bg-amber-800">Book a Session ↗</Link><a href="#portfolio" className="inline-block rounded-full border border-black/15 px-7 py-4 text-sm transition hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5">Explore Portfolio</a></div>
-          </div>
-          </ScrollReveal>
+        <div className="mx-auto w-full max-w-md md:mr-0">
+          <HeroSlideshow images={heroPhotos} interval={12000} />
         </div>
-        <p className="absolute bottom-6 right-8 z-10 text-right text-xs tracking-widest text-neutral-500 dark:text-neutral-300">
-          MOMENTS · STORIES · MEMORIES
-        </p>
       </section>
 
-      
 <section id="portfolio" className="border-t border-black/10 dark:border-white/10 px-6 py-24">
   <div className="mx-auto max-w-7xl">
-    <ScrollReveal><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
-        <p className="text-xs uppercase tracking-[0.25em] text-neutral-400">
-          Selected Works
-        </p>
-        <h2 className="mt-4 text-4xl font-medium md:text-6xl">
-          Stories worth keeping.
+        <h2 className="text-3xl font-medium tracking-tight md:text-5xl">
+          Stories worth keeping
         </h2>
       </div>
 
       <p className="max-w-xs text-sm leading-6 text-neutral-500">
         A collection of moments, emotions, and stories captured through our lens.
       </p>
-    </div></ScrollReveal>
+    </div>
 
     {portfolioCategoriesWithPhotos.length > 0 ? (
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {portfolioCategoriesWithPhotos.map((category, index) => {
           const cover = category.photos[0];
           return (
-            <ScrollReveal key={category.slug} delay={index * 90}><Link href={`/portfolio/${category.slug}`} className="group block overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-[#1b1b18]">
-              <div className="relative overflow-hidden bg-neutral-200 dark:bg-neutral-800">
+            <Link key={category.slug} href={`/portfolio/${category.slug}`} className="group block">
+              <div className="relative overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800">
                 {cover ? (
                   <PortfolioImage src={cover.url} alt={category.title} width={cover.width} height={cover.height} loading="lazy"
-                    className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-105" />
+                    className="aspect-[4/3] w-full object-cover" />
                 ) : (
-                  <div className="flex aspect-[3/4] items-center justify-center p-6 text-center text-neutral-500 dark:text-neutral-400">
-                    <span className="font-serif text-2xl">{category.title}</span>
-                  </div>
+                  <div className="aspect-[4/3]" />
                 )}
-                <span className="absolute left-4 top-4 bg-[#faf9f6]/90 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-neutral-700 backdrop-blur dark:bg-[#11110f]/85 dark:text-neutral-200">
-                  {String(index + 1).padStart(2, '0')} / Selected Work
-                </span>
               </div>
-              <div className="p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-lg font-medium transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400">{category.title}</h3>
-                  <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 text-lg transition-all group-hover:border-amber-700 group-hover:bg-amber-700 group-hover:text-white dark:border-white/15 dark:group-hover:border-amber-400 dark:group-hover:bg-amber-400 dark:group-hover:text-neutral-900">↗</span>
-                </div>
-                <p className="mt-2 text-xs tracking-wide text-neutral-400">Explore collection</p>
+              <div className="mt-3 flex items-baseline gap-3">
+                <span className="font-mono text-xs tabular-nums text-stone-500">{String(index + 1).padStart(2, '0')}</span>
+                <h3 className="text-base font-medium group-hover:text-amber-700 dark:group-hover:text-amber-400">{category.title}</h3>
               </div>
-            </Link></ScrollReveal>
+            </Link>
           );
         })}
       </div>
@@ -192,23 +166,26 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
 
 
       
-<section id="services" className="bg-[#f1efe9] dark:bg-[#1c1c19] px-6 py-24">
-  <div className="mx-auto max-w-7xl"><ScrollReveal><div><p className="text-xs uppercase tracking-[0.25em] text-neutral-400">What We Do</p>
-    <div className="mt-4 flex flex-col justify-between gap-6 md:flex-row md:items-end"><h2 className="max-w-xl text-4xl font-medium leading-tight md:text-6xl">Photography for every chapter of your story.</h2><p className="max-w-sm text-sm leading-7 text-neutral-500">Explore our photography and videography services.</p></div></div></ScrollReveal>
-    <div className="mt-16 grid gap-5 border-t border-black/15 pt-8 sm:grid-cols-2 lg:grid-cols-3 dark:border-white/15">
-      {normalizedPricelist.filter((service:any)=>service.showInService!==false).map((service:any,index:number)=><ScrollReveal key={service.id} delay={index*100}><Link href={`/pricelist?service=${encodeURIComponent(service.id)}`} className="group relative isolate flex min-h-64 flex-col justify-between overflow-hidden rounded-2xl border border-black/10 bg-neutral-800 p-6 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/10">
-        {service.headerImageUrl&&<Image src={service.headerImageUrl} alt="" aria-hidden="true" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} className="z-0 object-cover transition-transform duration-700 group-hover:scale-105"/>}
-        <div aria-hidden="true" className="absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/15"/>
-        <div className="relative z-20"><p className="text-xs uppercase tracking-[0.25em] text-white/70">Service {String(index+1).padStart(2,'0')}</p><h3 className="mt-4 text-2xl font-medium transition-colors group-hover:text-amber-200">{service.title}</h3>{service.description&&<p className="mt-3 text-sm leading-7 text-white/80">{service.description}</p>}</div>
-        <span className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-amber-200">Explore Service <span aria-hidden="true">↗</span></span>
-      </Link></ScrollReveal>)}
+<section id="services" className="bg-stone-100 px-6 py-24 dark:bg-stone-900">
+  <div className="mx-auto max-w-7xl">
+    <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <h2 className="max-w-xl text-3xl font-medium leading-tight tracking-tight text-balance md:text-5xl">Photography for every chapter of your story</h2>
+      <p className="max-w-sm text-sm leading-6 text-stone-600 dark:text-stone-400">Explore our photography and videography services.</p>
+    </div>
+    <div className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      {normalizedPricelist.filter((service:any)=>service.showInService!==false).map((service:any)=><Link key={service.id} href={`/pricelist?service=${encodeURIComponent(service.id)}`} className="group block">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800">
+          {service.headerImageUrl&&<Image src={service.headerImageUrl} alt="" aria-hidden="true" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} className="object-cover"/>}
+        </div>
+        <h3 className="mt-4 text-xl font-medium group-hover:text-amber-700 dark:group-hover:text-amber-400">{service.title}</h3>
+        {service.description&&<p className="mt-2 text-sm leading-6 text-stone-600 dark:text-stone-400">{service.description}</p>}
+        <span className="mt-3 inline-block text-sm font-medium text-amber-700 dark:text-amber-400">Explore service</span>
+      </Link>)}
     </div>
   </div>
 </section>
 
-
-      
-<footer id="contact" className="border-t border-black/10 px-6 py-10 dark:border-white/10">
+<footer id="contact" className="border-t border-black/10 px-6 pt-10 pb-24 dark:border-white/10">
   <div className="mx-auto max-w-7xl">
     <div className="flex items-center justify-between gap-6">
       <Link href="/" className="flex w-fit shrink-0 items-center gap-3 leading-none">
@@ -254,17 +231,12 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
       })}
     </div>
 
-      <a href={whatsappContactUrl} target="_blank" rel="noopener noreferrer"
-      aria-label="Chat melalui WhatsApp" title="Chat melalui WhatsApp"
-      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] transition hover:bg-[#1ebe5d]">
-      <img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="WhatsApp" width="25" height="25" className="h-[25px] w-[25px]" />
-      </a>
     </div>
 
     <div className="mt-9 border-t border-black/10 pt-5 text-xs text-neutral-500 dark:border-white/10">
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
         <p>© {new Date().getFullYear()} inStories creative</p>
-        <p>Capturing moments, preserving memories.</p>
+        <p>Capturing moments, preserving memories</p>
       </div>
     </div>
   </div>
@@ -272,7 +244,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
 
       <a href={whatsappContactUrl} target="_blank" rel="noopener noreferrer"
         aria-label="Chat melalui WhatsApp" title="Chat melalui WhatsApp"
-        className="fixed bottom-6 right-6 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-lg shadow-black/20 transition hover:scale-105 hover:bg-[#1ebe5d] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40">
+        className="fixed bottom-6 right-6 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-md transition hover:bg-[#1ebe5d] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40">
         <img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="" aria-hidden="true" width="28" height="28" className="h-7 w-7" />
       </a>
 

@@ -79,9 +79,10 @@ export default function PortfolioGallery({
                 width={photo.width}
                 height={photo.height}
                 loading="lazy"
-                className="block h-auto w-full object-contain transition duration-700 hover:scale-[1.02]"
+                className="block h-auto w-full object-contain rounded-md"
               />
             </button>
+            <figcaption className="mt-1 font-mono text-xs tabular-nums text-stone-500">{String(index + 1).padStart(2, '0')}</figcaption>
           </figure>
         ))}
       </div>
@@ -93,7 +94,7 @@ export default function PortfolioGallery({
             type="button"
             onClick={loadMore}
             disabled={isLoadingMore}
-            className="rounded-full border border-black/15 px-6 py-3 text-sm transition hover:bg-black hover:text-white disabled:cursor-wait disabled:opacity-60 dark:border-white/20 dark:hover:bg-white dark:hover:text-black"
+            className="rounded-lg border border-black/15 px-6 py-3 text-sm transition hover:bg-black hover:text-white disabled:cursor-wait disabled:opacity-60 dark:border-white/20 dark:hover:bg-white dark:hover:text-black"
           >
             {isLoadingMore ? 'Memuat foto...' : 'Muat foto lainnya'}
           </button>
@@ -105,7 +106,7 @@ export default function PortfolioGallery({
           role="dialog"
           aria-modal="true"
           aria-label="Tampilan foto portfolio"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-md md:p-8"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 md:p-8"
           onClick={close}
           onContextMenu={(event) => event.preventDefault()}
         >
@@ -113,13 +114,13 @@ export default function PortfolioGallery({
             type="button"
             onClick={close}
             aria-label="Tutup tampilan foto"
-            className="absolute right-4 top-4 z-10 rounded-full bg-white/10 px-4 py-2 text-2xl text-white hover:bg-white/20"
+            className="absolute right-4 top-4 z-10 rounded-lg bg-white/10 px-4 py-2 text-2xl text-white hover:bg-white/20"
           >×</button>
           <button
             type="button"
             onClick={(event) => { event.stopPropagation(); previous(); }}
             aria-label="Foto sebelumnya"
-            className="absolute left-2 z-10 rounded-full bg-white/10 px-4 py-3 text-3xl text-white hover:bg-white/20 md:left-6"
+            className="absolute left-2 z-10 rounded-lg bg-white/10 px-4 py-3 text-3xl text-white hover:bg-white/20 md:left-6"
           >‹</button>
           <div className="flex h-full w-full items-center justify-center" onClick={(event) => event.stopPropagation()}>
             <img
@@ -135,7 +136,7 @@ export default function PortfolioGallery({
             type="button"
             onClick={(event) => { event.stopPropagation(); next(); }}
             aria-label="Foto berikutnya"
-            className="absolute right-2 z-10 rounded-full bg-white/10 px-4 py-3 text-3xl text-white hover:bg-white/20 md:right-6"
+            className="absolute right-2 z-10 rounded-lg bg-white/10 px-4 py-3 text-3xl text-white hover:bg-white/20 md:right-6"
           >›</button>
           <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-white/70">
             {activeIndex + 1} / {photos.length}

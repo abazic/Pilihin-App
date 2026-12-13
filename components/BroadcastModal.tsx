@@ -158,7 +158,7 @@ export default function BroadcastModal({
               <MessageSquare size={20} className="text-emerald-600 dark:text-emerald-400" />
             </div>
             <div>
-              <h2 className="font-semibold text-gray-900 dark:text-white">Broadcast Chat</h2>
+              <h2 className="font-medium text-gray-900 dark:text-white">Broadcast Chat</h2>
               <p className="text-xs text-gray-500 dark:text-gray-400">Pilih klien & kirim pesan via WhatsApp</p>
             </div>
           </div>
@@ -177,7 +177,7 @@ export default function BroadcastModal({
           <div className="flex gap-2">
             <button
               onClick={() => setTemplateType('ready')}
-              className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all ${
+              className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-colors ${
                 templateType === 'ready'
                   ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
                   : 'bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-neutral-700'
@@ -187,7 +187,7 @@ export default function BroadcastModal({
             </button>
             <button
               onClick={() => setTemplateType('custom')}
-              className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all ${
+              className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-colors ${
                 templateType === 'custom'
                   ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
                   : 'bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-neutral-700'
@@ -200,8 +200,8 @@ export default function BroadcastModal({
           {/* Client Selection */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900 dark:text-white text-sm">Pilih Klien</h3>
-              <span className="text-xs bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-full font-medium">
+              <h3 className="font-medium text-gray-900 dark:text-white text-sm">Pilih Klien</h3>
+              <span className="text-xs bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-lg font-medium">
                 {selectedClients.length} Dipilih
               </span>
             </div>
@@ -209,7 +209,7 @@ export default function BroadcastModal({
             {/* Search & Quick Actions */}
             <div className="space-y-2">
               <div className="relative">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
                 <input
                   type="text"
                   placeholder="Cari nama klien..."
@@ -238,7 +238,7 @@ export default function BroadcastModal({
             {/* Client List */}
             <div className="border border-gray-200 dark:border-neutral-800 rounded-lg max-h-48 overflow-y-auto bg-gray-50 dark:bg-neutral-950">
               {filteredClients.length === 0 ? (
-                <div className="p-4 text-center text-sm text-gray-400 dark:text-gray-500">
+                <div className="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
                   Tidak ada klien yang sesuai dengan pencarian.
                 </div>
               ) : (
@@ -257,7 +257,7 @@ export default function BroadcastModal({
                       <span className="text-sm font-medium text-gray-900 dark:text-gray-100 flex-1">
                         {client.client_name}
                       </span>
-                      <span className="text-xs text-gray-400 dark:text-gray-500">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
                         /{client.slug}
                       </span>
                     </label>
@@ -270,7 +270,7 @@ export default function BroadcastModal({
           {/* Custom Message Input */}
           {templateType === 'custom' && (
             <div className="space-y-2">
-              <label className="block text-sm font-semibold text-gray-900 dark:text-white">
+              <label className="block text-sm font-medium text-gray-900 dark:text-white">
                 Custom Message
               </label>
               <textarea
@@ -293,7 +293,7 @@ export default function BroadcastModal({
                 onClick={() => setShowPreview(!showPreview)}
                 className="w-full flex items-center justify-between p-3 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
               >
-                <span className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-900 dark:text-white flex items-center gap-2">
                   {showPreview ? <EyeOff size={16} /> : <Eye size={16} />}
                   Preview Pesan
                 </span>
