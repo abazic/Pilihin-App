@@ -87,8 +87,7 @@ export default function BookingPage() {
         if (!active) return;
         // Booking saat ini hanya menyediakan paket Graduation, jadi ambil add-ons
         // dari service Graduation. Fallback hanya ke service lain yang punya add-ons.
-        const service = data.services.find((item) => /graduation/i.test(item.title) && item.addons.length)
-          || data.services.find((item) => item.addons.length);
+        const service = data.services.find((item) => /graduation/i.test(item.title));
         const items = (service?.addons || []).map((item: any) => ({
           id: addonId(String(item.name || '')),
           name: String(item.name || '').trim(),
@@ -139,7 +138,7 @@ export default function BookingPage() {
       const response = await fetch('/api/booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, whatsapp: `${normalizedCountryCode}${wa}`, date, time, locations: locationsArray, moodboardLinks: moodboardLinks.map((link) => link.trim()).filter(Boolean), package: pkg, participants, addons: selected, notes }),
+        body: JSON.stringify({ name, whatsapp: `${normalizedCountryCode}${wa}`, date, time, locations: locationsArray, moodboardLinks: moodboardLinks.map((link) => link.trim()).filter(Boolean), package: pkg, participants, addons: [...selected, ...(extraLocationAddon && extraLocationCount > 0 ? [extraLocationAddon.id] : [])], notes }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Booking gagal');
