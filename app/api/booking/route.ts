@@ -51,8 +51,7 @@ export async function POST(request: Request) {
       .filter(Boolean).join('\n\n');
     const requestedAddonIds: string[] = Array.isArray(body.addons) ? Array.from(new Set((body.addons as unknown[]).filter((x): x is string => typeof x === 'string'))) : [];
     const pricelist = await getGoogleSheetsPricelist();
-    const addonService = pricelist.services.find((item) => /graduation/i.test(item.title) && item.addons.length)
-      || pricelist.services.find((item) => item.addons.length);
+    const addonService = pricelist.services.find((item) => /graduation/i.test(item.title));
     const availableAddons = (addonService?.addons || []).map((item) => ({
       key: addonId(String(item.name || '')),
       name: String(item.name || '').trim(),
