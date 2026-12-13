@@ -10,7 +10,7 @@ const packageId = (name: string, type: string) => `${type}-${addonId(name)}`;
 const addonId = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const parsePrice = (value: unknown) => {
   const text = String(value ?? '').trim();
-  const compactThousands = text.match(/(\\d+(?:[.,]\\d+)?)\\s*k\\s*$/i);
+  const compactThousands = text.match(/(\d+(?:[.,]\d+)?)\\s*k\\s*$/i);
   if (compactThousands) {
     const amount = Number(compactThousands[1].replace(',', '.'));
     return Number.isFinite(amount) ? Math.round(amount * 1000) : 0;
