@@ -48,7 +48,7 @@ export default function HeroSlideshow({ images, interval = 6000 }: HeroSlideshow
             <div
               key={index}
               aria-hidden={depth !== 0}
-              className={`absolute inset-0 rounded-xl border border-stone-900/10 bg-white p-2 shadow-md dark:border-white/10 dark:bg-stone-800 ${
+              className={`absolute inset-0 rounded-xl border border-stone-900/10 bg-white p-2 shadow-md dark:border-white dark:bg-stone-800 ${
                 leaving ? 'stack-out' : turn > 0 ? 'stack-card stack-in' : 'stack-card'
               }`}
               style={leaving ? { zIndex: PILE.length + 1 } : { zIndex: PILE.length - depth, transform: PILE[depth] }}
