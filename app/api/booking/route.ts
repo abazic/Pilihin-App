@@ -7,11 +7,13 @@ import { getGoogleSheetsPricelist } from '@/lib/google-sheets-pricelist';
 const addonId = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const packageId = (name: string, type: string) => `${type}-${addonId(name)}`;
 const parsePrice = (value: unknown) => {
-  const text = String(value ?? '').trim();
-  const compactThousands = text.match(/(\d+(?:[.,]\d+)?)\\s*k\\s*$/i);
-  if (compactThousands) {
-    const amount = Number(compactThousands[1].replace(',', '.'));
-    return Number.isFinite(amount) ? Math.round(amount * 1000) : 0;
+  const text = String(value ?? '').trim().toLowerCase();
+  if (!text) return 0;
+  const compact = text.match(/(\\d+(?:[.,]\\d+)?)\\s*(k|rb|ribu|jt|juta)\\s*$/i);
+  if (compact) {
+    const amount = Number(compact[1].replace(',', '.'));
+    const multiplier = /^(jt|juta)$/i.test(compact[2]) ? 1_000_000 : 1_000;
+    return Number.isFinite(amount) ? Math.round(amount * multiplier) : 0;
   }
   const digits = text.replace(/[^0-9]/g, '');
   return digits ? Number(digits) : 0;
