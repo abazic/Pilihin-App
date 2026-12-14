@@ -11,7 +11,9 @@ import AppHeader from "@/components/AppHeader";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 
-export default function GalleryClient({ galleryData, initialPhotos, initialPageToken, folderId, existingSelection }) {
+const supabase = createClient();
+
+export default function GalleryClient({ galleryData, initialPhotos, initialPageToken, folderId, existingSelection, initialCollaborationSelections = [] }) {
   const [legacySelectedPhotos, setLegacySelectedPhotos] = useState(() => {
     if (existingSelection?.selected_photos?.length > 0) {
       return existingSelection.selected_photos;
@@ -30,7 +32,6 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
   const selectedPhotos = collaborationEnabled
     ? collaborationSelections.filter(item => item.participant_id === participantId).map(item => ({ name: item.photo_name, url: item.photo_url, id: item.photo_id }))
     : legacySelectedPhotos;
-  const supabase = createClient();
   const [sentViaWa, setSentViaWa] = useState(existingSelection?.sent_via_wa ?? false);
   const [saving, setSaving]       = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState("saved");
@@ -152,6 +153,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
   }, [galleryData?.slug, galleryData?.id]);
 
   useEffect(() => {
+    if (collaborationEnabled) return;
     if (skipInitialAutoSave.current) {
       skipInitialAutoSave.current = false;
       return;
@@ -159,7 +161,6 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
     setAutoSaveStatus("saving");
     const timeout = setTimeout(async () => {
       try {
-        if (collaborationEnabled) return;
         await persistSelection(selectedPhotos, false);
         setAutoSaveStatus("saved");
       } catch (error) {
