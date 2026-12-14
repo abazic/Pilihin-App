@@ -62,7 +62,12 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
       .on("postgres_changes", { event: "*", schema: "public", table: "gallery_collaboration_selections", filter: "slug=eq." + galleryData.slug }, payload => {
         if (payload.eventType === "DELETE") setCollaborationSelections(current => current.filter(item => item.id !== payload.old.id));
         else if (payload.new) setCollaborationSelections(current => [...current.filter(item => item.id !== payload.new.id), payload.new]);
-      }).subscribe();
+      }).subscribe(async status => {
+        if (status === "SUBSCRIBED") {
+          const { data } = await supabase.from("gallery_collaboration_selections").select("*").eq("slug", galleryData.slug);
+          if (data) setCollaborationSelections(data);
+        }
+      });
     return () => { supabase.removeChannel(channel); };
   }, [collaborationEnabled, participantId, galleryData?.slug, supabase]);
 
