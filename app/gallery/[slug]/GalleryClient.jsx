@@ -1,7 +1,7 @@
 // app/gallery/[slug]/GalleryClient.jsx
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   Search, HelpCircle, Check, Camera, CheckCircle,
   Send, Maximize2, X, ChevronLeft, ChevronRight,
@@ -11,7 +11,6 @@ import AppHeader from "@/components/AppHeader";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 
-const supabase = createClient();
 
 export default function GalleryClient({ galleryData, initialPhotos, initialPageToken, folderId, existingSelection, initialCollaborationSelections = [] }) {
   const [legacySelectedPhotos, setLegacySelectedPhotos] = useState(() => {
@@ -22,6 +21,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
   });
 
   const collaborationEnabled = galleryData?.collaboration_enabled === true;
+  const supabase = useMemo(() => createClient(), []);
   const [collaborationSelections, setCollaborationSelections] = useState(initialCollaborationSelections || []);
   const [participantId, setParticipantId] = useState("");
   const [nickname, setNickname] = useState("");
