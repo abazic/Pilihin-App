@@ -9,15 +9,28 @@ import {
 } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
 import Image from "next/image";
+import { createClient } from "@/lib/supabase/client";
 
 export default function GalleryClient({ galleryData, initialPhotos, initialPageToken, folderId, existingSelection }) {
-  const [selectedPhotos, setSelectedPhotos] = useState(() => {
+  const [legacySelectedPhotos, setLegacySelectedPhotos] = useState(() => {
     if (existingSelection?.selected_photos?.length > 0) {
       return existingSelection.selected_photos;
     }
     return [];
   });
 
+  const collaborationEnabled = galleryData?.collaboration_enabled === true;
+  const [collaborationSelections, setCollaborationSelections] = useState(initialCollaborationSelections || []);
+  const [participantId, setParticipantId] = useState("");
+  const [nickname, setNickname] = useState("");
+  const [nicknameDraft, setNicknameDraft] = useState("");
+  const [identityReady, setIdentityReady] = useState(!collaborationEnabled);
+  const [collaborationSaving, setCollaborationSaving] = useState(false);
+  const [collaborationError, setCollaborationError] = useState("");
+  const selectedPhotos = collaborationEnabled
+    ? collaborationSelections.filter(item => item.participant_id === participantId).map(item => ({ name: item.photo_name, url: item.photo_url, id: item.photo_id }))
+    : legacySelectedPhotos;
+  const supabase = createClient();
   const [sentViaWa, setSentViaWa] = useState(existingSelection?.sent_via_wa ?? false);
   const [saving, setSaving]       = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState("saved");
@@ -31,6 +44,26 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
 
   const maxPhotos = galleryData?.max_photos ?? 1000;
   const isLimitReached = selectedPhotos.length >= maxPhotos;
+
+  useEffect(() => {
+    if (!collaborationEnabled) return;
+    const nameKey = "gallery-collab-name-" + galleryData.slug;
+    const idKey = "gallery-collab-id-" + galleryData.slug;
+    let id = window.localStorage.getItem(idKey);
+    if (!id) { id = window.crypto.randomUUID(); window.localStorage.setItem(idKey, id); }
+    const savedName = window.localStorage.getItem(nameKey) || "";
+    setParticipantId(id); setNickname(savedName); setNicknameDraft(savedName); setIdentityReady(true);
+  }, [collaborationEnabled, galleryData?.slug]);
+
+  useEffect(() => {
+    if (!collaborationEnabled || !participantId) return;
+    const channel = supabase.channel("gallery-collab-" + galleryData.slug)
+      .on("postgres_changes", { event: "*", schema: "public", table: "gallery_collaboration_selections", filter: "slug=eq." + galleryData.slug }, payload => {
+        if (payload.eventType === "DELETE") setCollaborationSelections(current => current.filter(item => item.id !== payload.old.id));
+        else if (payload.new) setCollaborationSelections(current => [...current.filter(item => item.id !== payload.new.id), payload.new]);
+      }).subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [collaborationEnabled, participantId, galleryData?.slug, supabase]);
 
   const filteredPhotos = photos.filter((p) =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -54,10 +87,28 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
     }
   };
 
-  const toggleSelectPhoto = (photo) => {
-    setSelectedPhotos((prev) => {
-      const already = prev.some((p) => p.name === photo.name);
-      if (already) return prev.filter((p) => p.name !== photo.name);
+  const toggleSelectPhoto = async (photo) => {
+    if (collaborationEnabled) {
+      if (!nickname || !participantId || collaborationSaving) return;
+      const already = collaborationSelections.some(item => item.participant_id === participantId && item.photo_id === String(photo.id));
+      if (!already && selectedPhotos.length >= maxPhotos) return;
+      setCollaborationSaving(true); setCollaborationError("");
+      try {
+        const response = await fetch("/api/gallery/collaboration", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slug: galleryData.slug, action: already ? "unselect" : "select", participantId, nickname, photo: { id: photo.id, name: photo.name, url: photo.url } }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Gagal memperbarui pilihan.");
+        if (already) setCollaborationSelections(current => current.filter(item => !(item.participant_id === participantId && item.photo_id === String(photo.id))));
+        else if (result.selection) setCollaborationSelections(current => [...current.filter(item => item.id !== result.selection.id), result.selection]);
+      } catch (error) { setCollaborationError(error instanceof Error ? error.message : "Gagal menyimpan pilihan."); }
+      finally { setCollaborationSaving(false); }
+      return;
+    }
+    setLegacySelectedPhotos(prev => {
+      const already = prev.some(p => p.name === photo.name);
+      if (already) return prev.filter(p => p.name !== photo.name);
       if (prev.length >= maxPhotos) return prev;
       return [...prev, { name: photo.name, url: photo.url }];
     });
@@ -108,6 +159,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
     setAutoSaveStatus("saving");
     const timeout = setTimeout(async () => {
       try {
+        if (collaborationEnabled) return;
         await persistSelection(selectedPhotos, false);
         setAutoSaveStatus("saved");
       } catch (error) {
@@ -116,13 +168,13 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
       }
     }, 500);
     return () => clearTimeout(timeout);
-  }, [selectedPhotos, persistSelection]);
+  }, [selectedPhotos, persistSelection, collaborationEnabled]);
 
   const handleSendToWhatsApp = async () => {
     if (selectedPhotos.length === 0) return;
     setSaving(true);
     try {
-      await persistSelection(selectedPhotos, true);
+      if (!collaborationEnabled) await persistSelection(selectedPhotos, true);
       setSentViaWa(true);
       setAutoSaveStatus("saved");
       const photoListText = selectedPhotos
@@ -147,9 +199,30 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
   };
 
 
+  const saveNickname = (event) => {
+    event.preventDefault();
+    const cleanName = nicknameDraft.trim().replace(/\s+/g, " ").slice(0, 32);
+    if (!cleanName) return;
+    window.localStorage.setItem("gallery-collab-name-" + galleryData.slug, cleanName);
+    setNickname(cleanName);
+  };
+
   const previewPhoto = previewIndex !== null ? filteredPhotos[previewIndex] : null;
   const isPreviewSelected =
     previewPhoto && selectedPhotos.some((p) => p.name === previewPhoto.name);
+
+  if (collaborationEnabled && (!identityReady || !nickname)) {
+    return <div className="min-h-screen bg-stone-50 dark:bg-stone-950 flex items-center justify-center px-5 py-12">
+      <form onSubmit={saveNickname} className="w-full max-w-sm rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm">
+        <h1 className="text-xl font-medium text-gray-900 dark:text-white">Masuk ke galeri kolaborasi</h1>
+        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Masukkan nama panggilan agar teman-temanmu tahu foto mana yang kamu pilih.</p>
+        <label className="mt-5 block text-sm text-gray-700 dark:text-gray-300">Nama panggilan
+          <input autoFocus maxLength={32} value={nicknameDraft} onChange={event => setNicknameDraft(event.target.value)} placeholder="Contoh: Andi" className="mt-2 w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-950 px-3 py-2.5 text-sm text-gray-900 dark:text-white" />
+        </label>
+        <button type="submit" disabled={!nicknameDraft.trim()} className="mt-4 w-full rounded-lg bg-stone-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-stone-900">Masuk ke galeri</button>
+      </form>
+    </div>;
+  }
 
   return (
     <div className="min-h-screen bg-stone-50 dark:bg-stone-950 font-sans text-gray-800 dark:text-gray-200 pb-28">
@@ -180,6 +253,11 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
           </p>
         </div>
 
+        {collaborationEnabled && <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">
+          <div className="font-medium">Mode kolaborasi aktif · Kamu masuk sebagai {nickname}</div>
+          <div className="mt-1">{new Set(collaborationSelections.map(item => item.participant_id)).size} orang telah berpartisipasi. Pilihan teman muncul otomatis.</div>
+          {collaborationError && <p role="alert" className="mt-2 text-red-600 dark:text-red-400">{collaborationError}</p>}
+        </div>}
         <div className="mb-4 text-xs" aria-live="polite">
           {autoSaveStatus === "saving" ? (
             <span className="text-neutral-500 dark:text-neutral-400">Menyimpan pilihan otomatis...</span>
@@ -210,7 +288,9 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-6">
             {filteredPhotos.map((photo, index) => {
-              const isSelected = selectedPhotos.some((p) => p.name === photo.name);
+              const photoSelections = collaborationEnabled ? collaborationSelections.filter(item => item.photo_id === String(photo.id)) : [];
+              const isMine = collaborationEnabled ? photoSelections.some(item => item.participant_id === participantId) : selectedPhotos.some(p => p.name === photo.name);
+              const isSelected = collaborationEnabled ? photoSelections.length > 0 : isMine;
               const isDisabled = !isSelected && isLimitReached;
               return (
                 <div
@@ -230,9 +310,10 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
                       quality={75}
                       className="object-cover"
                     />
-                    <div className={"absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-md border " + (isSelected ? "border-amber-700 bg-amber-700" : "border-white bg-black/30")}>
-                      {isSelected && <Check size={16} className="text-white" />}
+                    <div className={"absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-md border " + (isMine ? "border-amber-700 bg-amber-700" : isSelected ? "border-emerald-600 bg-emerald-600" : "border-white bg-black/30")}>
+                      {(isMine || isSelected) && <Check size={16} className="text-white" />}
                     </div>
+                    {collaborationEnabled && photoSelections.length > 0 && <div className="absolute bottom-2 left-2 right-2 rounded-md bg-black/70 px-2 py-1 text-[10px] leading-tight text-white">{photoSelections.map(item => item.nickname).filter((name, index, names) => names.indexOf(name) === index).join(", ")}</div>}
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); setPreviewIndex(index); }}
@@ -276,7 +357,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
             </div>
             <div className="flex items-center gap-1.5">
               <CheckCircle size={16} className="text-gray-500 dark:text-gray-400" />
-              <span className="font-medium text-gray-900 dark:text-white">{selectedPhotos.length}</span> / {maxPhotos} dipilih
+              <span className="font-medium text-gray-900 dark:text-white">{selectedPhotos.length}</span> / {maxPhotos} {collaborationEnabled ? "dipilih olehmu" : "dipilih"}
             </div>
           </div>
 
