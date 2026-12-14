@@ -33,7 +33,7 @@ type PricelistData = { title: string; subtitle: string; packages: PricePackage[]
 // ─── Interface ────────────────────────────────────────────────────────────────
 interface FormDataState {
   clientName: string; eventDate: string; gdriveUrl: string;
-  maxPhotos: number | string; expireDate: string; notes: string;
+  maxPhotos: number | string; expireDate: string; notes: string; collaborationEnabled: boolean;
 }
 interface NotificationItem {
   id: number; title: string; desc: string; time: string; read: boolean;
@@ -41,7 +41,7 @@ interface NotificationItem {
 interface ClientItem {
   id: string | number; client_name: string; folder_id: string; slug: string;
   max_photos: number | null; event_date: string | null;
-  expire_date: string | null; notes: string | null; created_at?: string;
+  expire_date: string | null; notes: string | null; collaboration_enabled?: boolean; created_at?: string;
 }
 interface PortfolioCategory { title: string; slug: string; folderId: string; }
 interface PhotoSelection {
@@ -272,7 +272,7 @@ function AdminBookingsPanel() {
 export default function HomePage() {
   const [formData, setFormData] = useState<FormDataState>({
     clientName: '', eventDate: '', gdriveUrl: '',
-    maxPhotos: '', expireDate: '', notes: ''
+    maxPhotos: '', expireDate: '', notes: '', collaborationEnabled: false
   });
   const supabase = createClient();
   const [editingId, setEditingId]     = useState<string | number | null>(null);
@@ -576,7 +576,7 @@ export default function HomePage() {
   };
 
   const handleResetForm = () => {
-    setFormData({ clientName: '', eventDate: '', gdriveUrl: '', maxPhotos: '', expireDate: '', notes: '' });
+    setFormData({ clientName: '', eventDate: '', gdriveUrl: '', maxPhotos: '', expireDate: '', notes: '', collaborationEnabled: false });
     setCreatedSlug(''); setEditingId(null);
   };
 
@@ -585,7 +585,7 @@ export default function HomePage() {
     setFormData({
       clientName: client.client_name || '', eventDate: toDateInputDisplay(client.event_date),
       gdriveUrl: client.folder_id ? `https://drive.google.com/drive/folders/${client.folder_id}` : '',
-      maxPhotos: client.max_photos || '', expireDate: toDateInputDisplay(client.expire_date), notes: client.notes || ''
+      maxPhotos: client.max_photos || '', expireDate: toDateInputDisplay(client.expire_date), notes: client.notes || '', collaborationEnabled: client.collaboration_enabled === true
     });
     setCreatedSlug(client.slug);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -611,7 +611,8 @@ export default function HomePage() {
       const payload = {
         client_name: formData.clientName, folder_id: folderId, slug: generatedSlug,
         max_photos: formData.maxPhotos ? Number(formData.maxPhotos) : null,
-        event_date: formData.eventDate ? toIsoDate(formData.eventDate) : null, expire_date: formData.expireDate ? toIsoDate(formData.expireDate) : null, notes: formData.notes || null
+        event_date: formData.eventDate ? toIsoDate(formData.eventDate) : null, expire_date: formData.expireDate ? toIsoDate(formData.expireDate) : null, notes: formData.notes || null,
+        collaboration_enabled: formData.collaborationEnabled
       };
       if (editingId) {
         const { error } = await supabase.from('galleries').update(payload).eq('id', editingId);
@@ -650,7 +651,8 @@ export default function HomePage() {
       const generatedSlug = `${client.client_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
       const { error } = await supabase.from('galleries').insert([{
         client_name: `${client.client_name} (Copy)`, folder_id: client.folder_id, slug: generatedSlug,
-        max_photos: client.max_photos, event_date: client.event_date, expire_date: client.expire_date, notes: client.notes
+        max_photos: client.max_photos, event_date: client.event_date, expire_date: client.expire_date, notes: client.notes,
+        collaboration_enabled: client.collaboration_enabled === true
       }]);
       if (error) alert('Gagal menduplikat: ' + error.message);
       else { alert('Berhasil diduplikat.'); fetchClients(); }
@@ -847,6 +849,12 @@ export default function HomePage() {
                 )}
               </div>
               <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Preview: /gallery/{createdSlug}</p>
+            </div>
+            <div className="mb-6 rounded-xl border border-gray-200 dark:border-neutral-800 p-4">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" checked={formData.collaborationEnabled} onChange={event => setFormData(prev => ({ ...prev, collaborationEnabled: event.target.checked }))} className="mt-1 h-4 w-4 accent-amber-600" />
+                <span><span className="block text-sm font-medium text-gray-900 dark:text-white">Aktifkan pemilihan foto kolaboratif</span><span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">Semua pengunjung galeri dapat memilih foto bersama secara live. Pengunjung wajib memasukkan nama panggilan.</span></span>
+              </label>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-2">
               <div>
