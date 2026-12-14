@@ -924,7 +924,10 @@ export default function HomePage() {
                 <tbody className="divide-y divide-gray-100 dark:divide-neutral-800 text-sm">
                   {clientsList.map(client => (
                     <tr key={client.id} className="hover:bg-gray-50/80 dark:hover:bg-neutral-800/50 transition-colors">
-                      <td className="py-3.5 px-4 font-medium text-gray-900 dark:text-white">{client.client_name}</td>
+                      <td className="py-3.5 px-4 font-medium text-gray-900 dark:text-white">
+                        <div>{client.client_name}</div>
+                        {client.collaboration_enabled && <span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">Kolaborasi aktif</span>}
+                      </td>
                       <td className="py-3.5 px-4 text-gray-600 dark:text-gray-300">{formatDateString(client.event_date)}</td>
                       <td className="py-3.5 px-4 text-gray-600 dark:text-gray-300">{client.max_photos ? `${client.max_photos} Foto` : '-'}</td>
                       <td className="py-3.5 px-4 text-gray-600 dark:text-gray-300">{formatDateString(client.expire_date)}</td>
