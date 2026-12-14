@@ -54,13 +54,22 @@ export default async function GalleryPage({ params }) {
   // 4. Panggil GDrive API di Server-Side
   const { photos, nextPageToken } = await getPhotosPageFromGDrive(client.folder_id, { pageSize: 24, imageSize: 500 });
 
-  // 5. ← BARU: Ambil pilihan foto yang sudah ada (jika klien pernah simpan sebelumnya)
   const { data: existingSelection } = await supabase
     .from('photo_selections')
     .select('*')
     .eq('slug', slug)
-    .maybeSingle()
-  
-  // Oper data ke Client Component
-  return <GalleryClient galleryData={{ ...client, admin_whatsapp: adminWhatsApp }} initialPhotos={photos} initialPageToken={nextPageToken} folderId={client.folder_id} existingSelection={existingSelection} />
+    .maybeSingle();
+
+  const { data: collaborationSelections } = client.collaboration_enabled
+    ? await supabase.from('gallery_collaboration_selections').select('*').eq('slug', slug)
+    : { data: [] };
+
+  return <GalleryClient
+    galleryData={{ ...client, admin_whatsapp: adminWhatsApp }}
+    initialPhotos={photos}
+    initialPageToken={nextPageToken}
+    folderId={client.folder_id}
+    existingSelection={existingSelection}
+    initialCollaborationSelections={collaborationSelections || []}
+  />
 }
