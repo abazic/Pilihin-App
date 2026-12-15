@@ -564,7 +564,9 @@ export default function HomePage() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-    if (name === 'clientName') {
+    // Keep the existing gallery slug stable while editing: collaboration rows reference it.
+    // Only generate a new slug when creating a new client.
+    if (name === 'clientName' && !editingId) {
       setCreatedSlug(`${value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`);
     }
   };
