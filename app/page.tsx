@@ -4,6 +4,7 @@ import { getGoogleSheetsPricelist } from '@/lib/google-sheets-pricelist';
 import AppHeader from '@/components/AppHeader';
 import Link from 'next/link';
 import Image from 'next/image';
+import { shouldUnoptimizeDriveImage } from '@/lib/image-source';
 import { getPhotosPageFromGDrive, isPortrait } from '@/lib/gdrive';
 import HeroSlideshow from '@/components/HeroSlideshow';
 import PortfolioImage from '@/components/PortfolioImage';
@@ -175,7 +176,7 @@ const whatsappContactUrl = `${whatsappUrl}?text=${whatsappMessage}`;
     <div className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {normalizedPricelist.filter((service:any)=>service.showInService!==false).map((service:any)=><Link key={service.id} data-reveal href={`/pricelist?service=${encodeURIComponent(service.id)}`} className="group block">
         <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800">
-          {service.headerImageUrl&&<Image src={service.headerImageUrl} alt="" aria-hidden="true" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} className="object-cover"/>}
+          {service.headerImageUrl&&<Image src={service.headerImageUrl} unoptimized={shouldUnoptimizeDriveImage(service.headerImageUrl)} alt="" aria-hidden="true" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} className="object-cover"/>}
         </div>
         <h3 className="mt-4 text-xl font-medium group-hover:text-amber-700 dark:group-hover:text-amber-400">{service.title}</h3>
         {service.description&&<p className="mt-2 text-sm leading-6 text-stone-600 dark:text-stone-400">{service.description}</p>}

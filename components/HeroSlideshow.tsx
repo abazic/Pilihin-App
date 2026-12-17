@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { shouldUnoptimizeDriveImage } from '@/lib/image-source';
 
 interface HeroSlideshowProps {
   images: string[];
@@ -56,6 +57,7 @@ export default function HeroSlideshow({ images, interval = 6000 }: HeroSlideshow
               <div className="relative h-full overflow-hidden rounded-md bg-stone-200 dark:bg-stone-900">
                 <Image
                   src={image}
+                  unoptimized={shouldUnoptimizeDriveImage(image)}
                   alt={depth === 0 ? 'inStories creative portfolio photography' : ''}
                   fill
                   sizes="(max-width: 768px) 100vw, 448px"

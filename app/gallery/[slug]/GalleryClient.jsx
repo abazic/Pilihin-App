@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
 import Image from "next/image";
+import { shouldUnoptimizeDriveImage } from "@/lib/image-source";
 import { createClient } from "@/lib/supabase/client";
 
 
@@ -310,6 +311,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
                   <div className={"relative aspect-square overflow-hidden rounded-md bg-stone-200 dark:bg-stone-800 " + (isSelected ? "ring-2 ring-amber-600 ring-offset-2 ring-offset-stone-50 dark:ring-offset-stone-950" : "")}>
                     <Image
                       src={photo.url}
+                      unoptimized={shouldUnoptimizeDriveImage(photo.url)}
                       alt={photo.name}
                       fill
                       sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
@@ -416,6 +418,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
           >
             <Image
               src={previewPhoto.fullUrl || previewPhoto.url}
+              unoptimized={shouldUnoptimizeDriveImage(previewPhoto.fullUrl || previewPhoto.url)}
               alt={previewPhoto.name}
               width={previewPhoto.width || 1080}
               height={previewPhoto.height || 810}

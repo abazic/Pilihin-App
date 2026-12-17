@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { shouldUnoptimizeDriveImage } from '@/lib/image-source';
 
 interface PortfolioImageProps {
   src: string;
@@ -22,6 +23,7 @@ export default function PortfolioImage({
   return (
     <Image
       src={src}
+      unoptimized={shouldUnoptimizeDriveImage(src)}
       alt={alt}
       width={width || 1200}
       height={height || 800}
