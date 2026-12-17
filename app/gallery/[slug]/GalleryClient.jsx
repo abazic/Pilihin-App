@@ -35,6 +35,10 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
     : legacySelectedPhotos;
   const [sentViaWa, setSentViaWa] = useState(existingSelection?.sent_via_wa ?? false);
   const [saving, setSaving]       = useState(false);
+  const [waFallbackUrl, setWaFallbackUrl] = useState("");
+  const [waFallbackMessage, setWaFallbackMessage] = useState("");
+  const [waError, setWaError] = useState("");
+  const [waCopied, setWaCopied] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState("saved");
   const skipInitialAutoSave = useRef(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -142,10 +146,11 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [previewIndex, closePreview, showPrev, showNext]);
 
-  const persistSelection = useCallback(async (photos, sentViaWhatsApp = false) => {
+  const persistSelection = useCallback(async (photos, sentViaWhatsApp = false, signal) => {
     const response = await fetch("/api/gallery/selection", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal,
       body: JSON.stringify({
         slug: galleryData?.slug,
         gallery_id: galleryData?.id,
@@ -178,30 +183,91 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
   }, [selectedPhotos, persistSelection, collaborationEnabled]);
 
   const handleSendToWhatsApp = async () => {
-    if (selectedPhotos.length === 0) return;
-    setSaving(true);
+    if (selectedPhotos.length === 0 || saving) return;
+
+    const photoNames = selectedPhotos.slice(0, 8)
+      .map((photo, index) => (index + 1) + ". " + String(photo.name || "Foto").slice(0, 80))
+      .join("\n");
+    const remainingPhotos = selectedPhotos.length - Math.min(selectedPhotos.length, 8);
+    const message =
+      "Halo Admin, saya telah selesai memilih foto.\n\n" +
+      "*Detail Klien:* " + (galleryData?.client_name || "Klien") + "\n" +
+      "*Total Foto Terpilih:* " + selectedPhotos.length + " Foto\n\n" +
+      "*Daftar Nama Foto (maksimal 8):*\n" + photoNames +
+      (remainingPhotos > 0 ? "\n... dan " + remainingPhotos + " foto lainnya." : "") +
+      "\n\nMohon diproses untuk tahap selanjutnya. Terima kasih!";
+
+    setWaError("");
+    setWaCopied(false);
+    setWaFallbackMessage(message);
+    setWaFallbackUrl("");
+
+    const adminNumber = String(galleryData?.admin_whatsapp || "").replace(/\D/g, "");
+    if (!adminNumber) {
+      setWaError("Nomor WhatsApp admin belum diatur. Kamu masih bisa menyalin pesan di bawah.");
+      return;
+    }
+
+    const waUrl = "https://wa.me/" + adminNumber + "?text=" + encodeURIComponent(message);
+
+    // Open the blank tab synchronously during the tap, before any network wait.
+    // Safari may block window.open if it is called after an await.
+    let waWindow = null;
     try {
-      if (!collaborationEnabled) await persistSelection(selectedPhotos, true);
-      setSentViaWa(true);
-      setAutoSaveStatus("saved");
-      const photoListText = selectedPhotos
-        .map((p, i) => (i + 1) + ". " + p.name)
-        .join("\n");
-      const message =
-        "Halo Admin, saya telah selesai memilih foto.\n\n" +
-        "*Detail Klien:* " + (galleryData?.client_name || "Klien") + "\n" +
-        "*Total Foto Terpilih:* " + selectedPhotos.length + " Foto\n\n" +
-        "*Daftar Nama Foto:*\n" + photoListText + "\n\n" +
-        "Mohon diproses untuk tahap selanjutnya. Terima kasih!";
-      if (galleryData?.admin_whatsapp) {
-        const waUrl = "https://wa.me/" + galleryData.admin_whatsapp + "?text=" + encodeURIComponent(message);
-        window.open(waUrl, "_blank");
+      waWindow = window.open("about:blank", "_blank");
+    } catch (error) {
+      console.warn("Safari blocked the WhatsApp tab:", error);
+    }
+
+    setSaving(true);
+    const saveController = new AbortController();
+    const saveTimeout = window.setTimeout(() => saveController.abort(), 15000);
+
+    try {
+      if (!collaborationEnabled) {
+        await persistSelection(selectedPhotos, false, saveController.signal);
+        setAutoSaveStatus("saved");
+      }
+
+      if (waWindow && !waWindow.closed) {
+        waWindow.opener = null;
+        waWindow.location.href = waUrl;
+        setSentViaWa(true);
+        setWaError("");
+        setWaFallbackMessage("");
+        if (!collaborationEnabled) {
+          persistSelection(selectedPhotos, true).catch(error => {
+            console.error("Could not update WhatsApp send status:", error);
+          });
+        }
+      } else {
+        setWaFallbackUrl(waUrl);
+        setWaError("Safari memblokir tab WhatsApp otomatis. Tekan tombol Buka WhatsApp di bawah untuk melanjutkan.");
       }
     } catch (error) {
+      if (waWindow && !waWindow.closed) waWindow.close();
       console.error("Error saving selection:", error);
-      alert("Gagal menyimpan pilihan: " + (error instanceof Error ? error.message : "Coba lagi nanti."));
+      const messageText = error?.name === "AbortError"
+        ? "Penyimpanan melewati batas 15 detik. Periksa koneksi lalu coba lagi."
+        : "Gagal menyimpan pilihan: " + (error instanceof Error ? error.message : "Coba lagi nanti.");
+      setWaError(messageText);
+      setWaFallbackUrl("");
     } finally {
+      window.clearTimeout(saveTimeout);
       setSaving(false);
+    }
+  };
+
+  const handleCopyWhatsAppMessage = async () => {
+    if (!waFallbackMessage) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Fitur salin tidak tersedia di browser ini.");
+      await navigator.clipboard.writeText(waFallbackMessage);
+      setWaCopied(true);
+      setWaError("Pesan berhasil disalin. Tempelkan ke chat WhatsApp admin.");
+    } catch (error) {
+      setWaCopied(false);
+      setWaError(error instanceof Error ? error.message : "Pesan tidak dapat disalin otomatis.");
     }
   };
 
@@ -356,7 +422,44 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
         )}
       </main>
 
-      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-neutral-900 border-t border-gray-200 dark:border-neutral-800 ">
+      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-neutral-900 border-t border-gray-200 dark:border-neutral-800 pb-[env(safe-area-inset-bottom)]">
+        {(waError || waFallbackUrl || waFallbackMessage) && (
+          <div className="max-w-4xl mx-auto px-6 md:px-8 pt-3">
+            {waError && <p role="alert" aria-live="polite" className="mb-2 text-xs text-red-600 dark:text-red-400">{waError}</p>}
+            {(waFallbackUrl || waFallbackMessage) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {waFallbackUrl && (
+                  <a
+                    href={waFallbackUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      setSentViaWa(true);
+                      setWaError("");
+                      if (!collaborationEnabled) {
+                        persistSelection(selectedPhotos, true).catch(error => {
+                          console.error("Could not update WhatsApp send status:", error);
+                        });
+                      }
+                    }}
+                    className="rounded-lg bg-[#25D366] px-3 py-2 text-xs font-medium text-white"
+                  >
+                    Buka WhatsApp
+                  </a>
+                )}
+                {waFallbackMessage && (
+                  <button
+                    type="button"
+                    onClick={handleCopyWhatsAppMessage}
+                    className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 dark:border-neutral-700 dark:text-gray-200"
+                  >
+                    {waCopied ? "Pesan disalin" : "Salin pesan"}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
         <div className="max-w-4xl mx-auto px-6 md:px-8 py-4 flex items-center justify-between gap-4">
           <div className="flex flex-col gap-1 whitespace-nowrap text-sm text-gray-600 dark:text-gray-300 sm:flex-row sm:items-center sm:gap-4">
             <div className="flex items-center gap-1.5">
