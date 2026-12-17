@@ -13,6 +13,6 @@ export async function GET(request) {
   const result = await getPhotosPageFromGDrive(folderId, { pageSize, pageToken, imageSize: 500 });
 
   return NextResponse.json(result, {
-    headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' },
+    headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=300' },
   });
 }
