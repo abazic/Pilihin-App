@@ -202,7 +202,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
     setWaFallbackMessage(message);
     setWaFallbackUrl("");
 
-    const adminNumber = String(galleryData?.admin_whatsapp || "").replace(/\\D/g, "");
+    const adminNumber = String(galleryData?.admin_whatsapp || "").replace(/\D/g, "");
     if (!adminNumber) {
       setWaError("Nomor WhatsApp admin belum diatur. Kamu masih bisa menyalin pesan di bawah.");
       return;
@@ -234,6 +234,7 @@ export default function GalleryClient({ galleryData, initialPhotos, initialPageT
         waWindow.location.href = waUrl;
         setSentViaWa(true);
         setWaError("");
+        setWaFallbackMessage("");
         if (!collaborationEnabled) {
           persistSelection(selectedPhotos, true).catch(error => {
             console.error("Could not update WhatsApp send status:", error);
